@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin'; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','entitlements','isAdmin']);
+      allow delete: if isOwner();
+    }
+    match /admins/{uid} { allow read: if isOwner() || (signedIn() && request.auth.uid == uid); allow write: if isOwner(); }
+    match /ticket_requests/{id} { allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'submitted'; allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin()); allow update: if isAdmin(); allow delete: if isOwner(); }
+    match /support_tickets/{id} { allow create: if signedIn() && request.resource.data.userId == request.auth.uid; allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin()); allow update: if isAdmin(); allow delete: if isOwner(); }
+    match /{collection}/{id} { allow read: if collection in ['live_content','brands','promotions','daily_activities','announcements'] && resource.data.active == true; allow write: if isAdmin(); }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
