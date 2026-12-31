@@ -52,7 +52,7 @@ private data class Feature(val title: String, val subtitle: String, val icon: an
                 Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text("UNIVANCE",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp); Text("YOUR WORLD. CONNECTED.",color=Color(0xFF9AAAC8),fontSize=10.sp,letterSpacing=1.5.sp) }
-                    IconButton(onClick={page="Notifications"}) { Icon(Icons.Default.Notifications,None,color=Color.White) }
+                    IconButton(onClick={page="Notifications"}) { Icon(Icons.Default.Notifications,null,tint=Color.White) }
                 }
                 Spacer(Modifier.height(22.dp))
                 if(page=="Home") {
