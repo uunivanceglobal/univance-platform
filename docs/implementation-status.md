@@ -18,7 +18,7 @@ This document is updated as repository work is completed. A checked item means s
 - Firestore composite indexes for admin and user notification/request-history query paths.
 - Opt-in anonymous analytics setting; collection is disabled by default and can be enabled or disabled in Profile.
 - CI syntax-checks the Admin Console JavaScript module as well as backend TypeScript and Android Kotlin.
-- CI now compiles Android Kotlin and type-checks backend without generating an APK. Final APK build is a separate manual workflow input requiring explicit owner approval.
+- CI now compiles Android Kotlin, type-checks backend, syntax-checks the Admin Console and runs Firestore/Storage emulator security tests without generating an APK. Final signed release APK build is a separate manual workflow input requiring explicit owner approval.
 
 ## Still being implemented / verified
 - Native Google Sign-In and Firebase Auth session flow in Android.
@@ -40,4 +40,4 @@ This document is updated as repository work is completed. A checked item means s
 - The verified owner's Firebase Auth UID must be configured as UNIVANCE_SUPER_ADMIN_UID before Super Admin bootstrap.
 - Cloud Functions, Firestore rules/indexes, Storage rules and Hosting must be deployed to the existing Firebase project.
 - Licensed streaming destinations, transport partners, published reward policy, privacy/terms and any brand asset permissions must be supplied before those real services can be advertised as available.
-- A protected Android release signing key is required for a signed release APK; no signing key should be committed to the repository.
+- A protected Android release signing key is required for a signed release APK; the final workflow expects ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets. No signing key should be committed to the repository.
