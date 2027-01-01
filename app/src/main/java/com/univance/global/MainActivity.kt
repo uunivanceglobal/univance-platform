@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.sp
 class MainActivity : ComponentActivity() {
     private var auth: FirebaseAuth? = null
     private var signedInUser by mutableStateOf<FirebaseUser?>(null)
+    private var upgradedAccount by mutableStateOf(false)
     private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             try {
@@ -88,6 +89,7 @@ class MainActivity : ComponentActivity() {
     private fun syncSignedInUser(user: FirebaseUser) {
         val profile = FirebaseFirestore.getInstance().collection("users").document(user.uid)
         profile.get().addOnSuccessListener { snapshot ->
+            upgradedAccount = snapshot.getBoolean("entitlements.upgraded") == true
             if (!snapshot.exists()) {
                 profile.set(mapOf(
                     "displayName" to (user.displayName ?: ""),
@@ -128,7 +130,8 @@ class MainActivity : ComponentActivity() {
             UnivanceApp(
                 user = signedInUser,
                 onGoogleSignIn = { startGoogleSignIn() },
-                onSignOut = {
+                upgraded = upgradedAccount,
+            onSignOut = {
                     auth?.signOut()
                     GoogleSignIn.getClient(this, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
                     signedInUser = null
@@ -179,7 +182,7 @@ private fun copyFor(language: String, key: String): String {
 }
 
 @Composable
-private fun UnivanceApp(user: FirebaseUser?, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("univance_prefs", 0) }
     var page by remember { mutableStateOf("Home") }
@@ -235,8 +238,8 @@ private fun UnivanceApp(user: FirebaseUser?, onGoogleSignIn: () -> Unit, onSignO
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, { page = it })
                 "Activity" -> SimpleScreen(Modifier.padding(padding), page, language, foreground, cardColor)
-                "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, { page = "Home" })
-                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, { page = "Home" }, { page = "Ticket Request" })
+                "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
+                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, { page = "Home" }, { page = "Ticket Request" })
             }
             if (showNotifications) {
                 AlertDialog(
@@ -374,7 +377,7 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, o
 }
 
 @Composable
-private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, back: () -> Unit, ticket: () -> Unit) {
+private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, back: () -> Unit, ticket: () -> Unit) {
     val details = when (page) {
         "Live Streaming" -> "Watch-only experiences. Univance will show authorized broadcaster destinations when licensing and content partners are configured."
         "Book Your Tickets" -> "Request intercity travel in Pakistan. A request is not a confirmed ticket; availability and fare are confirmed by the operations team."
@@ -407,9 +410,13 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         Spacer(Modifier.height(8.dp))
         Text(details, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
         Spacer(Modifier.height(20.dp))
-        if (page == "Book Your Tickets") {
+        if (page == "Book Your Tickets" && upgraded) {
             Button(onClick = ticket, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF68D6E4), contentColor = Color(0xFF071624))) {
                 Text("Start a travel request", fontWeight = FontWeight.Bold)
+            }
+        } else if (page == "Book Your Tickets") {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text("Ticket requests are available to upgraded accounts.", color = foreground, fontWeight = FontWeight.SemiBold)
             }
         } else {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -421,7 +428,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
 }
 
 @Composable
-private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor: Color, back: () -> Unit) {
+private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor: Color, upgraded: Boolean, back: () -> Unit) {
     var from by remember { mutableStateOf("") }
     var to by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
@@ -429,6 +436,10 @@ private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor
     var contact by remember { mutableStateOf("") }
     var pickup by remember { mutableStateOf(false) }
     var address by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+    var submitting by remember { mutableStateOf(false) }
+    var confirmation by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }; Text("Travel request", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
         Text("Submit an enquiry. This does not issue or confirm a ticket.", color = muted, fontSize = 12.sp)
@@ -440,10 +451,30 @@ private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor
         FormField("Contact number or email", contact, { contact = it }, cardColor, foreground)
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = pickup, onCheckedChange = { pickup = it }); Text("I need home pickup", color = foreground) }
         if (pickup) FormField("Pickup address", address, { address = it }, cardColor, foreground)
+        FormField("Additional notes (optional)", notes, { notes = it }, cardColor, foreground)
+        confirmation?.let { Text(it, color = Color(0xFF69D9A5), fontSize = 13.sp) }
         Spacer(Modifier.height(8.dp))
         Text("Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(15.dp))
-        Button(onClick = back, modifier = Modifier.fillMaxWidth(), enabled = false) { Text("Submit request — upgrade required") }
+        Button(
+            onClick = {
+                submitting = true
+                FirebaseFunctions.getInstance().getHttpsCallable("submitTicketRequest").call(mapOf(
+                    "departureCity" to from, "destinationCity" to to, "travelDate" to date,
+                    "passengers" to passengers.toIntOrNull(), "pickupRequired" to pickup,
+                    "pickupAddress" to address, "contact" to contact, "notes" to notes
+                )).addOnSuccessListener { task ->
+                    val data = task.data as? Map<*, *>
+                    confirmation = "Request submitted: " + (data?.get("reference") ?: "Reference pending")
+                    submitting = false
+                }.addOnFailureListener { error ->
+                    Toast.makeText(context, error.localizedMessage ?: "Could not submit request", Toast.LENGTH_LONG).show()
+                    submitting = false
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = upgraded && !submitting && from.isNotBlank() && to.isNotBlank() && date.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && contact.isNotBlank() && (!pickup || address.isNotBlank())
+        ) { Text(if (submitting) "Submitting…" else "Submit travel request") }
     }
 }
 
