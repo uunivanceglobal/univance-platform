@@ -1102,7 +1102,7 @@ private data class ActivityEntry(val id: String, val kind: String, val reference
 
 @Composable
 private fun HistoryScreen(
-    modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
+    modifier: Modifier, language: String, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
     foreground: Color, cardColor: Color, onOpenSupport: (String) -> Unit
 ) {
     val entries = remember { mutableStateListOf<ActivityEntry>() }
