@@ -833,14 +833,14 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         }
     }
     val details = when (page) {
-        "Live Streaming" -> "Watch-only experiences. Univance will show authorized broadcaster destinations when licensing and content partners are configured."
-        "Book Your Tickets" -> "Request intercity travel in Pakistan. A request is not a confirmed ticket; availability and fare are confirmed by the operations team."
-        "Discover Your World" -> "Explore global discovery experiences and eligible opportunities. Earnings are not guaranteed and rewards are not enabled yet."
-        "Marketplace" -> "Explore curated international brands. Listings will appear when official catalog information and service availability are configured."
-        "Daily Activities" -> "Participate in activities published by Univance. Reward features remain disabled until the official policy is announced."
-        "Promotions" -> "Only verified, active promotions published by Univance will appear here."
-        "Help & Support" -> "Create a support request, follow its reference number and continue the conversation with our support team."
-        "Upgrade Your Account" -> "Account upgrade options and eligibility will be announced by Univance. No payment is requested in the app at this stage."
+        "Live Streaming" -> "Authorized watch-only streams appear when licensed partners are configured."
+        "Book Your Tickets" -> "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare."
+        "Discover Your World" -> "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled."
+        "Marketplace" -> "Browse global brands. Products appear when catalogues and availability are configured."
+        "Daily Activities" -> "Join activities. No rewards are issued until a published policy is active."
+        "Promotions" -> "Only verified promotions within their active dates are shown."
+        "Help & Support" -> "Create a support request, track its reference and chat with the support team."
+        "Upgrade Your Account" -> "Upgrade options will be announced by Univance. No payment is requested now."
         else -> copyFor(language, "A global experience is taking shape.")
     }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
