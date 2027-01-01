@@ -115,10 +115,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun applyDeepLink(intent: Intent?) {
+        if (intent?.getBooleanExtra("open_notifications", false) == true) { startPage = "Notifications"; return }
+        val requested = intent?.data?.getQueryParameter("page") ?: return
+        val allowed = setOf("Home", "Search", "Activity", "Profile", "Notifications", "Help & Support", "Book Your Tickets", "Marketplace", "Daily Activities", "Promotions", "Discover Your World", "Live Streaming", "Upgrade Your Account")
+        if (requested in allowed) startPage = requested
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra("open_notifications", false)) startPage = "Notifications"
+        applyDeepLink(intent)
     }
 
     private fun syncSignedInUser(user: FirebaseUser) {
@@ -166,7 +173,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (intent?.getBooleanExtra("open_notifications", false) == true) startPage = "Notifications"
+        applyDeepLink(intent)
         if (FirebaseApp.initializeApp(this) != null) {
             analyticsEnabled = getSharedPreferences("univance_prefs", 0).getBoolean("analytics_enabled", false)
             FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsEnabled)
