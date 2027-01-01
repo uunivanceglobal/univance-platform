@@ -351,7 +351,8 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onOpen = openPage
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), language, foreground, cardColor, search, { search = it }, openPage)
-                "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor)
+                "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { id -> page = "Support Thread:" + id })
+                page.startsWith("Support Thread:") -> SupportThreadScreen(Modifier.padding(padding), page.removePrefix("Support Thread:"), user, foreground, cardColor, { page = "Activity" })
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
@@ -938,7 +939,7 @@ private data class ActivityEntry(val id: String, val kind: String, val reference
 @Composable
 private fun HistoryScreen(
     modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
-    foreground: Color, cardColor: Color
+    foreground: Color, cardColor: Color, onOpenSupport: (String) -> Unit
 ) {
     val entries = remember { mutableStateListOf<ActivityEntry>() }
     var loading by remember { mutableStateOf(false) }
@@ -980,7 +981,7 @@ private fun HistoryScreen(
             entries.isEmpty() -> Text("Your requests and support tickets will appear here.", color = muted, fontSize = 13.sp)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(entries) { item ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable(enabled = item.kind == "Support request") { onOpenSupport(item.id) }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (item.kind == "Travel request") Icons.Default.ConfirmationNumber else Icons.Default.SupportAgent, null, tint = cyan)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
@@ -998,3 +999,72 @@ private fun HistoryScreen(
 private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String)
 
 private data class UpdateInfo(val versionName: String, val message: String, val updateUrl: String, val forceUpdate: Boolean)
+
+@Composable
+private fun SupportThreadScreen(
+    modifier: Modifier, ticketId: String, user: FirebaseUser?, foreground: Color,
+    cardColor: Color, back: () -> Unit
+) {
+    val messages = remember { mutableStateListOf<UserNotice>() }
+    var subject by remember { mutableStateOf("Support conversation") }
+    var status by remember { mutableStateOf("open") }
+    var reply by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    fun refresh() {
+        if (user == null) return
+        loading = true
+        val db = FirebaseFirestore.getInstance()
+        db.collection("supportTickets").document(ticketId).get().addOnSuccessListener { ticket ->
+            subject = ticket.getString("subject") ?: subject
+            status = ticket.getString("status") ?: status
+        }
+        db.collection("supportTickets").document(ticketId).collection("messages")
+            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.ASCENDING).get()
+            .addOnSuccessListener { result ->
+                messages.clear()
+                result.documents.forEach { d ->
+                    messages.add(UserNotice(d.id, d.getString("senderUid") ?: "", d.getString("body") ?: "", false))
+                }
+                loading = false
+            }.addOnFailureListener { loading = false }
+    }
+    LaunchedEffect(ticketId, user?.uid) { refresh() }
+    Column(modifier.fillMaxSize().padding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
+            Column(Modifier.weight(1f)) {
+                Text(subject, color = foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("Status: " + status.replace("_", " "), color = muted, fontSize = 11.sp)
+            }
+        }
+        when {
+            user == null -> Text("Sign in to view this support conversation.", color = muted)
+            loading -> CircularProgressIndicator(color = cyan)
+            else -> LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(messages) { message ->
+                    val mine = message.title == user.uid
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(if (mine) Color(0xFF203A52) else cardColor).padding(13.dp)) {
+                        Text(if (mine) "You" else "Univance Support", color = if (mine) cyan else foreground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(message.body, color = foreground, fontSize = 13.sp, lineHeight = 19.sp)
+                    }
+                }
+            }
+        }
+        if (user != null) {
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicTextField(reply, { reply = it }, Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(cardColor).padding(14.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 13.sp), decorationBox = { inner -> if (reply.isEmpty()) Text("Write a reply…", color = muted); inner() })
+                Spacer(Modifier.width(8.dp))
+                IconButton(enabled = reply.isNotBlank() && !sending, onClick = {
+                    sending = true
+                    FirebaseFunctions.getInstance().getHttpsCallable("replyToSupportTicket").call(mapOf("ticketId" to ticketId, "body" to reply))
+                        .addOnSuccessListener { reply = ""; sending = false; refresh() }
+                        .addOnFailureListener { error -> sending = false; Toast.makeText(context, error.localizedMessage ?: "Could not send reply", Toast.LENGTH_LONG).show() }
+                }) { Icon(Icons.Default.Send, null, tint = cyan) }
+            }
+        }
+    }
+}
