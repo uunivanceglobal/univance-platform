@@ -248,6 +248,26 @@ export const replyToSupportTicket = onCall(async (request) => {
   return { ok: true };
 });
 
+export const setSupportTicketStatus = onCall(async (request) => {
+  const uid = requireAuth(request);
+  await requireAdmin(uid, "support");
+  const ticketId = cleanText(request.data?.ticketId, 128);
+  const status = cleanText(request.data?.status, 30);
+  if (!ticketId || !["open", "in_progress", "closed"].includes(status)) throw new HttpsError("invalid-argument", "Invalid support status.");
+  const ref = db.collection("supportTickets").doc(ticketId);
+  const ticket = await ref.get();
+  if (!ticket.exists) throw new HttpsError("not-found", "Support request not found.");
+  await ref.update({ status, updatedAt: FieldValue.serverTimestamp(), updatedBy: uid });
+  await db.collection("notifications").add({
+    ownerUid: ticket.get("ownerUid"), type: "support_status", title: "Support request updated",
+    body: "Your support request status is now " + status.replace("_", " ") + ".",
+    read: false, createdAt: FieldValue.serverTimestamp()
+  });
+  await sendUserPush(ticket.get("ownerUid"), "Support request updated", "Your support request status is now " + status.replace("_", " ") + ".", { type: "support_status", ticketId });
+  await audit(uid, "support_status_changed", ticketId, { status });
+  return { ok: true, status };
+});
+
 export const setTicketStatus = onCall(async (request) => {
   const uid = requireAuth(request);
   await requireAdmin(uid, false, "ticketing");
