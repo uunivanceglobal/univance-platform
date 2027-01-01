@@ -81,6 +81,10 @@ service cloud.firestore {
       allow read: if resource.data.status == 'published' || hasPermission('content');
       allow write: if false;
     }
+    match /opportunities/{opportunityId} {
+      allow read: if resource.data.status == 'published' || hasPermission('content');
+      allow write: if false;
+    }
     match /notifications/{notificationId} {
       allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow update: if signedIn()
