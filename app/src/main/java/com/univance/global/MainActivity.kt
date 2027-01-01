@@ -24,6 +24,7 @@ import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
 import java.time.Instant
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import androidx.core.app.ActivityCompat
@@ -338,6 +339,14 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     }
     LaunchedEffect(user?.uid) {
         if (user != null) openPage("Home")
+    }
+    BackHandler(enabled = page != "Home") {
+        when (page) {
+            "Support Thread" -> openPage("Activity")
+            "Brand Details" -> openPage("Marketplace")
+            "Ticket Request" -> openPage("Book Your Tickets")
+            else -> openPage("Home")
+        }
     }
     val background = if (darkMode) midnight else Color(0xFFF3F6FC)
     val foreground = if (darkMode) ice else Color(0xFF14213A)
