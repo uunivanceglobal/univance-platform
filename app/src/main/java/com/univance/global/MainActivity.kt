@@ -1226,12 +1226,20 @@ private fun HistoryScreen(
             loading = true
             val db = FirebaseFirestore.getInstance()
             var completed = 0
-            fun finish() { completed++; if (completed == 2) loading = false }
+            fun finish() { completed++; if (completed == 3) loading = false }
             db.collection("tickets").whereEqualTo("ownerUid", user.uid)
                 .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(30).get()
                 .addOnSuccessListener { result ->
                     result.documents.forEach { d ->
                         entries.add(ActivityEntry(d.id, "Travel request", d.getString("reference") ?: d.id.take(8), (d.getString("departureCity") ?: "") + " → " + (d.getString("destinationCity") ?: ""), d.getString("status") ?: "submitted"))
+                    }
+                    finish()
+                }.addOnFailureListener { finish() }
+            db.collection("activityParticipations").whereEqualTo("ownerUid", user.uid)
+                .orderBy("joinedAt", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(30).get()
+                .addOnSuccessListener { result ->
+                    result.documents.forEach { d ->
+                        entries.add(ActivityEntry(d.id, "Daily activity", d.getString("activityId") ?: d.id.take(8), "Participation", d.getString("status") ?: "joined"))
                     }
                     finish()
                 }.addOnFailureListener { finish() }
