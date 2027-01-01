@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
     private var auth: FirebaseAuth? = null
     private var signedInUser by mutableStateOf<FirebaseUser?>(null)
     private var upgradedAccount by mutableStateOf(false)
+    private var updateInfo by mutableStateOf<UpdateInfo?>(null)
     private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             try {
@@ -129,6 +130,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (FirebaseApp.initializeApp(this) != null) {
+            FirebaseFirestore.getInstance().collection("appConfig").document("current").get().addOnSuccessListener { config ->
+                val minimum = (config.getLong("minimumVersionCode") ?: 1L).toInt()
+                if (minimum > BuildConfig.VERSION_CODE) {
+                    updateInfo = UpdateInfo(
+                        config.getString("latestVersionName") ?: "New version",
+                        config.getString("message") ?: "Please update Univance to continue.",
+                        config.getString("updateUrl") ?: "",
+                        config.getBoolean("forceUpdate") == true
+                    )
+                }
+            }
             auth = FirebaseAuth.getInstance()
             signedInUser = auth?.currentUser
             auth?.addAuthStateListener { state -> signedInUser = state.currentUser; state.currentUser?.let { syncSignedInUser(it) } }
@@ -138,6 +150,8 @@ class MainActivity : ComponentActivity() {
                 user = signedInUser,
                 onGoogleSignIn = { startGoogleSignIn() },
                 upgraded = upgradedAccount,
+                updateInfo = updateInfo,
+                onDismissUpdate = { updateInfo = null },
             onSignOut = {
                     auth?.signOut()
                     GoogleSignIn.getClient(this, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
@@ -261,7 +275,7 @@ private fun copyFor(language: String, key: String): String {
 }
 
 @Composable
-private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: UpdateInfo?, onDismissUpdate: () -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("univance_prefs", 0) }
     var page by remember { mutableStateOf("Home") }
@@ -323,6 +337,20 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                 else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { page = "Home" }, { page = "Ticket Request" })
             }
         }
+        }
+        updateInfo?.let { update ->
+            AlertDialog(
+                onDismissRequest = { if (!update.forceUpdate) onDismissUpdate() },
+                title = { Text("Univance update available") },
+                text = { Text(update.message + "\\n\\nVersion: " + update.versionName) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (update.updateUrl.startsWith("https://")) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.updateUrl)))
+                        if (!update.forceUpdate) onDismissUpdate()
+                    }) { Text("Update now") }
+                },
+                dismissButton = if (!update.forceUpdate) ({ TextButton(onClick = onDismissUpdate) { Text("Later") } }) else null
+            )
         }
     }
 }
@@ -916,3 +944,5 @@ private fun HistoryScreen(
 }
 
 private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String)
+
+private data class UpdateInfo(val versionName: String, val message: String, val updateUrl: String, val forceUpdate: Boolean)
