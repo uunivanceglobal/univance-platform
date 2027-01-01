@@ -19,6 +19,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.analytics.FirebaseAnalytics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
     private var signedInUser by mutableStateOf<FirebaseUser?>(null)
     private var upgradedAccount by mutableStateOf(false)
     private var updateInfo by mutableStateOf<UpdateInfo?>(null)
+    private var analyticsEnabled by mutableStateOf(false)
     private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             try {
@@ -130,6 +132,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (FirebaseApp.initializeApp(this) != null) {
+            analyticsEnabled = getSharedPreferences("univance_prefs", 0).getBoolean("analytics_enabled", false)
+            FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsEnabled)
             FirebaseFirestore.getInstance().collection("appConfig").document("current").get().addOnSuccessListener { config ->
                 val minimum = (config.getLong("minimumVersionCode") ?: 1L).toInt()
                 if (minimum > BuildConfig.VERSION_CODE) {
@@ -151,6 +155,12 @@ class MainActivity : ComponentActivity() {
                 onGoogleSignIn = { startGoogleSignIn() },
                 upgraded = upgradedAccount,
                 updateInfo = updateInfo,
+                analyticsEnabled = analyticsEnabled,
+                onAnalyticsChange = { enabled ->
+                    analyticsEnabled = enabled
+                    getSharedPreferences("univance_prefs", 0).edit().putBoolean("analytics_enabled", enabled).apply()
+                    if (FirebaseApp.getApps(this).isNotEmpty()) FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(enabled)
+                },
                 onDismissUpdate = { updateInfo = null },
             onSignOut = {
                     auth?.signOut()
@@ -275,7 +285,7 @@ private fun copyFor(language: String, key: String): String {
 }
 
 @Composable
-private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: UpdateInfo?, onDismissUpdate: () -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: UpdateInfo?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onDismissUpdate: () -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("univance_prefs", 0) }
     var page by remember { mutableStateOf("Home") }
@@ -324,7 +334,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onOpen = { page = it }, onNotifications = { page = "Notifications" }
                 )
                 "Profile" -> ProfileScreen(
-                    Modifier.padding(padding), language, darkMode, foreground, cardColor, user, onGoogleSignIn, onSignOut,
+                    Modifier.padding(padding), language, darkMode, foreground, cardColor, user, analyticsEnabled, onAnalyticsChange, onGoogleSignIn, onSignOut,
                     onLanguage = { language = it; prefs.edit().putString("language", it).apply(); if (user != null && FirebaseApp.getApps(context).isNotEmpty()) FirebaseFirestore.getInstance().collection("users").document(user.uid).update("language", it, "updatedAt", FieldValue.serverTimestamp()) },
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
                     onOpen = { page = it }
@@ -702,7 +712,7 @@ private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color
 }
 
 @Composable
-private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
+private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text(copyFor(language, "Your profile"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
@@ -740,6 +750,13 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
             Text(copyFor(language, "Dark appearance"), color = foreground, modifier = Modifier.weight(1f)); Switch(checked = darkMode, onCheckedChange = onDark)
         }
         Text("Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+        Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Anonymous usage analytics", color = foreground, fontWeight = FontWeight.SemiBold)
+                Text("Optional aggregate usage metrics. No messages or personal content are collected.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+            Switch(checked = analyticsEnabled, onCheckedChange = onAnalyticsChange)
+        }
     }
 }
 
