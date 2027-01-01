@@ -489,7 +489,50 @@ private fun copyFor(language: String, key: String): String {
         )
         else -> emptyMap()
     }
-    return dictionary[key] ?: extra[key] ?: common[key] ?: key
+    val featureLabels = when (language) {
+        "اردو" -> mapOf(
+            "Live Streaming" to "لائیو اسٹریمنگ", "Book Your Tickets" to "اپنے ٹکٹ بک کریں", "Discover Your World" to "اپنی دنیا دریافت کریں",
+            "Marketplace" to "عالمی مارکیٹ", "Daily Activities" to "روزانہ سرگرمیاں", "Promotions" to "پروموشنز",
+            "Help & Support" to "مدد اور معاونت", "Upgrade Your Account" to "اپنا اکاؤنٹ اپ گریڈ کریں",
+            "Watch • Sports • Shows" to "دیکھیں • کھیل • شوز", "Travel across Pakistan" to "پاکستان بھر میں سفر",
+            "Explore global opportunities" to "عالمی مواقع دریافت کریں", "Discover global brands" to "عالمی برانڈز دریافت کریں",
+            "Tasks and participation" to "کام اور شرکت", "Selected offers & updates" to "منتخب آفرز اور اپ ڈیٹس"
+        )
+        "العربية" -> mapOf(
+            "Live Streaming" to "البث المباشر", "Book Your Tickets" to "احجز تذاكرك", "Discover Your World" to "اكتشف عالمك",
+            "Marketplace" to "السوق", "Daily Activities" to "الأنشطة اليومية", "Promotions" to "العروض",
+            "Help & Support" to "المساعدة والدعم", "Upgrade Your Account" to "ترقية حسابك",
+            "Watch • Sports • Shows" to "مشاهدة • رياضة • عروض", "Travel across Pakistan" to "السفر في باكستان",
+            "Explore global opportunities" to "اكتشف الفرص العالمية", "Discover global brands" to "اكتشف العلامات التجارية العالمية",
+            "Tasks and participation" to "المهام والمشاركة", "Selected offers & updates" to "عروض وتحديثات مختارة"
+        )
+        "Español" -> mapOf(
+            "Live Streaming" to "Transmisión en directo", "Book Your Tickets" to "Reserva tus billetes", "Discover Your World" to "Descubre tu mundo",
+            "Marketplace" to "Mercado", "Daily Activities" to "Actividades diarias", "Promotions" to "Promociones",
+            "Help & Support" to "Ayuda y soporte", "Upgrade Your Account" to "Mejorar tu cuenta",
+            "Watch • Sports • Shows" to "Ver • Deportes • Programas", "Travel across Pakistan" to "Viaja por Pakistán",
+            "Explore global opportunities" to "Explora oportunidades globales", "Discover global brands" to "Descubre marcas globales",
+            "Tasks and participation" to "Tareas y participación", "Selected offers & updates" to "Ofertas y novedades seleccionadas"
+        )
+        "中文" -> mapOf(
+            "Live Streaming" to "直播", "Book Your Tickets" to "预订车票", "Discover Your World" to "探索你的世界",
+            "Marketplace" to "全球市场", "Daily Activities" to "每日活动", "Promotions" to "优惠活动",
+            "Help & Support" to "帮助与支持", "Upgrade Your Account" to "升级账户",
+            "Watch • Sports • Shows" to "观看 • 体育 • 节目", "Travel across Pakistan" to "畅游巴基斯坦",
+            "Explore global opportunities" to "探索全球机会", "Discover global brands" to "发现全球品牌",
+            "Tasks and participation" to "任务与参与", "Selected offers & updates" to "精选优惠与更新"
+        )
+        "हिन्दी" -> mapOf(
+            "Live Streaming" to "लाइव स्ट्रीमिंग", "Book Your Tickets" to "अपने टिकट बुक करें", "Discover Your World" to "अपनी दुनिया खोजें",
+            "Marketplace" to "वैश्विक बाज़ार", "Daily Activities" to "दैनिक गतिविधियाँ", "Promotions" to "प्रमोशन",
+            "Help & Support" to "सहायता और समर्थन", "Upgrade Your Account" to "अपना खाता अपग्रेड करें",
+            "Watch • Sports • Shows" to "देखें • खेल • शो", "Travel across Pakistan" to "पाकिस्तान भर में यात्रा",
+            "Explore global opportunities" to "वैश्विक अवसर खोजें", "Discover global brands" to "वैश्विक ब्रांड खोजें",
+            "Tasks and participation" to "कार्य और भागीदारी", "Selected offers & updates" to "चुनिंदा ऑफ़र और अपडेट"
+        )
+        else -> emptyMap()
+    }
+    return dictionary[key] ?: extra[key] ?: common[key] ?: featureLabels[key] ?: key
 }
 
 @Composable
