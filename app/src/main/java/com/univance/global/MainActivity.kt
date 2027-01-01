@@ -389,7 +389,100 @@ private fun copyFor(language: String, key: String): String {
         )
         else -> emptyMap()
     }
-    return dictionary[key] ?: extra[key] ?: key
+    val common = when (language) {
+        "اردو" -> mapOf(
+            "Univance update available" to "Univance کی نئی اپ ڈیٹ دستیاب ہے", "Update now" to "ابھی اپ ڈیٹ کریں", "Later" to "بعد میں",
+            "A world of services, all in one place" to "تمام خدمات ایک ہی جگہ", "VIEW ALL" to "سب دیکھیں", "We're here whenever you need us" to "ہم آپ کی مدد کے لیے موجود ہیں",
+            "Start a travel request" to "سفر کی درخواست شروع کریں", "Ticket requests are available to upgraded accounts." to "ٹکٹ کی درخواست صرف اپ گریڈ اکاؤنٹس کے لیے دستیاب ہے۔",
+            "Watch via authorized provider" to "مجاز فراہم کنندہ کے ذریعے دیکھیں", "Sign in to participate" to "شرکت کے لیے سائن اِن کریں", "Join activity" to "سرگرمی میں شامل ہوں",
+            "Travel request" to "سفر کی درخواست", "Submit an enquiry. This does not issue or confirm a ticket." to "یہ صرف معلوماتی درخواست ہے؛ اس سے ٹکٹ جاری یا تصدیق نہیں ہوتا۔",
+            "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "فی الحال ٹکٹ کی درخواست صرف اپ گریڈ اکاؤنٹس کے لیے ہے۔ یہاں پیشگی ادائیگی نہیں لی جاتی۔",
+            "Discover" to "دریافت کریں", "Search services and experiences" to "خدمات اور تجربات تلاش کریں", "Secure sign-in powered by Firebase Authentication." to "محفوظ سائن اِن Firebase Authentication کے ذریعے ہے۔",
+            "Unlock more Univance experiences" to "Univance کے مزید تجربات حاصل کریں", "Sign in to add optional profile details." to "اختیاری پروفائل تفصیلات شامل کرنے کے لیے سائن اِن کریں۔",
+            "Text size" to "متن کا سائز", "Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration." to "آپ کا اکاؤنٹ Firebase Authentication سے محفوظ ہے۔ اپ گریڈ رسائی صرف Univance انتظامیہ دیتی ہے۔",
+            "Optional analytics & crash diagnostics" to "اختیاری تجزیات اور خرابیوں کی رپورٹ", "Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected." to "اجتماعی استعمال کے اعدادوشمار اور خرابیوں کی رپورٹ اختیاری ہیں۔ پہلے سے بند ہیں؛ پیغامات یا ذاتی مواد جمع نہیں ہوتا۔",
+            "Your requests and updates will appear here." to "آپ کی درخواستیں اور اپ ڈیٹس یہاں دکھائی دیں گی۔", "Send a message to the Univance support team. Your request receives a tracking reference." to "Univance سپورٹ ٹیم کو پیغام بھیجیں۔ آپ کو ٹریکنگ حوالہ نمبر ملے گا۔",
+            "Sign in with Google to create and track a support request." to "سپورٹ درخواست بنانے اور اس کی پیش رفت دیکھنے کے لیے Google سے سائن اِن کریں۔",
+            "Sign in to view your notifications." to "اطلاعات دیکھنے کے لیے سائن اِن کریں۔", "Travel requests and support history" to "سفر کی درخواستیں اور سپورٹ ہسٹری",
+            "Sign in to view your request history." to "درخواستوں کی ہسٹری دیکھنے کے لیے سائن اِن کریں۔", "Sign in to view this support conversation." to "یہ سپورٹ گفتگو دیکھنے کے لیے سائن اِن کریں۔",
+            "Write a reply…" to "جواب لکھیں…", "This support request is closed." to "یہ سپورٹ درخواست بند ہو چکی ہے۔",
+            "Officially configured brand catalogue" to "برانڈز کی ترتیب شدہ فہرست", "No published catalogue items for this brand yet." to "اس برانڈ کے لیے ابھی کوئی شائع شدہ پروڈکٹ موجود نہیں۔"
+        )
+        "العربية" -> mapOf(
+            "Univance update available" to "تحديث Univance متاح", "Update now" to "حدّث الآن", "Later" to "لاحقاً",
+            "A world of services, all in one place" to "عالم من الخدمات في مكان واحد", "VIEW ALL" to "عرض الكل", "We're here whenever you need us" to "نحن هنا لمساعدتك",
+            "Start a travel request" to "ابدأ طلب سفر", "Ticket requests are available to upgraded accounts." to "طلبات التذاكر متاحة للحسابات المطوّرة فقط.",
+            "Watch via authorized provider" to "شاهد عبر مزوّد معتمد", "Sign in to participate" to "سجّل الدخول للمشاركة", "Join activity" to "انضم إلى النشاط",
+            "Travel request" to "طلب سفر", "Submit an enquiry. This does not issue or confirm a ticket." to "هذا استفسار فقط ولا يصدر تذكرة أو يؤكدها.",
+            "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "طلبات التذاكر متاحة حالياً للحسابات المطوّرة فقط. لا يتم تحصيل دفعة مقدّمة هنا.",
+            "Discover" to "اكتشف", "Search services and experiences" to "ابحث عن الخدمات والتجارب", "Secure sign-in powered by Firebase Authentication." to "تسجيل دخول آمن بواسطة Firebase Authentication.",
+            "Unlock more Univance experiences" to "اكتشف المزيد من تجارب Univance", "Sign in to add optional profile details." to "سجّل الدخول لإضافة تفاصيل اختيارية للملف الشخصي.",
+            "Text size" to "حجم النص", "Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration." to "جلستك محمية بواسطة Firebase Authentication. تمنح إدارة Univance صلاحية الترقية فقط.",
+            "Optional analytics & crash diagnostics" to "تحليلات وتشخيص الأعطال الاختيارية", "Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected." to "المقاييس المجمّعة وتقارير الأعطال اختيارية ومعطّلة افتراضياً؛ لا تُجمع الرسائل أو البيانات الشخصية.",
+            "Your requests and updates will appear here." to "ستظهر طلباتك وتحديثاتك هنا.", "Send a message to the Univance support team. Your request receives a tracking reference." to "أرسل رسالة إلى دعم Univance وستحصل على رقم مرجعي للمتابعة.",
+            "Sign in with Google to create and track a support request." to "سجّل الدخول باستخدام Google لإنشاء طلب دعم ومتابعته.",
+            "Sign in to view your notifications." to "سجّل الدخول لعرض الإشعارات.", "Travel requests and support history" to "طلبات السفر وسجل الدعم",
+            "Sign in to view your request history." to "سجّل الدخول لعرض سجل طلباتك.", "Sign in to view this support conversation." to "سجّل الدخول لعرض محادثة الدعم.",
+            "Write a reply…" to "اكتب رداً…", "This support request is closed." to "طلب الدعم هذا مغلق.",
+            "Officially configured brand catalogue" to "كتالوج العلامات التجارية المعتمد", "No published catalogue items for this brand yet." to "لا توجد منتجات منشورة لهذه العلامة التجارية بعد."
+        )
+        "Español" -> mapOf(
+            "Univance update available" to "Actualización de Univance disponible", "Update now" to "Actualizar ahora", "Later" to "Más tarde",
+            "A world of services, all in one place" to "Un mundo de servicios en un solo lugar", "VIEW ALL" to "VER TODO", "We're here whenever you need us" to "Estamos aquí cuando nos necesites",
+            "Start a travel request" to "Iniciar solicitud de viaje", "Ticket requests are available to upgraded accounts." to "Las solicitudes de billetes están disponibles para cuentas mejoradas.",
+            "Watch via authorized provider" to "Ver mediante proveedor autorizado", "Sign in to participate" to "Inicia sesión para participar", "Join activity" to "Unirse a la actividad",
+            "Travel request" to "Solicitud de viaje", "Submit an enquiry. This does not issue or confirm a ticket." to "Envía una consulta; no emite ni confirma un billete.",
+            "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "Las solicitudes de billetes son solo para cuentas mejoradas. No se cobra ningún anticipo.",
+            "Discover" to "Descubrir", "Search services and experiences" to "Buscar servicios y experiencias", "Secure sign-in powered by Firebase Authentication." to "Inicio de sesión seguro con Firebase Authentication.",
+            "Unlock more Univance experiences" to "Descubre más experiencias de Univance", "Sign in to add optional profile details." to "Inicia sesión para añadir datos opcionales al perfil.",
+            "Text size" to "Tamaño del texto", "Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration." to "Tu sesión está protegida por Firebase Authentication. Solo la administración de Univance concede mejoras.",
+            "Optional analytics & crash diagnostics" to "Analítica y diagnóstico opcionales", "Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected." to "Las métricas agregadas y los informes de fallos son opcionales y están desactivados; no se recopilan mensajes ni contenido personal.",
+            "Your requests and updates will appear here." to "Tus solicitudes y actualizaciones aparecerán aquí.", "Send a message to the Univance support team. Your request receives a tracking reference." to "Envía un mensaje al equipo de soporte de Univance y recibirás una referencia de seguimiento.",
+            "Sign in with Google to create and track a support request." to "Inicia sesión con Google para crear y seguir una solicitud de soporte.",
+            "Sign in to view your notifications." to "Inicia sesión para ver tus notificaciones.", "Travel requests and support history" to "Solicitudes de viaje e historial de soporte",
+            "Sign in to view your request history." to "Inicia sesión para ver el historial de solicitudes.", "Sign in to view this support conversation." to "Inicia sesión para ver esta conversación de soporte.",
+            "Write a reply…" to "Escribe una respuesta…", "This support request is closed." to "Esta solicitud de soporte está cerrada.",
+            "Officially configured brand catalogue" to "Catálogo de marcas configurado", "No published catalogue items for this brand yet." to "Aún no hay productos publicados para esta marca."
+        )
+        "中文" -> mapOf(
+            "Univance update available" to "Univance 有可用更新", "Update now" to "立即更新", "Later" to "稍后",
+            "A world of services, all in one place" to "多种服务，一站尽享", "VIEW ALL" to "查看全部", "We're here whenever you need us" to "我们随时为你提供帮助",
+            "Start a travel request" to "开始旅行申请", "Ticket requests are available to upgraded accounts." to "升级账户可提交车票申请。",
+            "Watch via authorized provider" to "通过授权服务商观看", "Sign in to participate" to "登录后参与", "Join activity" to "参加活动",
+            "Travel request" to "旅行申请", "Submit an enquiry. This does not issue or confirm a ticket." to "此操作仅提交咨询，不代表出票或确认车票。",
+            "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "目前仅升级账户可提交车票申请，此处不收取预付款。",
+            "Discover" to "探索", "Search services and experiences" to "搜索服务与体验", "Secure sign-in powered by Firebase Authentication." to "由 Firebase Authentication 提供安全登录。",
+            "Unlock more Univance experiences" to "解锁更多 Univance 体验", "Sign in to add optional profile details." to "登录后可添加个人资料信息。",
+            "Text size" to "文字大小", "Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration." to "账户会话受 Firebase Authentication 保护，升级权限仅由 Univance 管理员授予。",
+            "Optional analytics & crash diagnostics" to "可选分析与崩溃诊断", "Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected." to "汇总指标和崩溃报告为可选功能，默认关闭；不会收集消息或个人内容。",
+            "Your requests and updates will appear here." to "你的申请和更新将显示在这里。", "Send a message to the Univance support team. Your request receives a tracking reference." to "向 Univance 支持团队发送消息，你将获得跟踪编号。",
+            "Sign in with Google to create and track a support request." to "使用 Google 登录以创建和跟踪支持请求。",
+            "Sign in to view your notifications." to "登录后查看通知。", "Travel requests and support history" to "旅行申请与支持记录",
+            "Sign in to view your request history." to "登录后查看申请记录。", "Sign in to view this support conversation." to "登录后查看此支持对话。",
+            "Write a reply…" to "输入回复…", "This support request is closed." to "此支持请求已关闭。",
+            "Officially configured brand catalogue" to "已配置的品牌目录", "No published catalogue items for this brand yet." to "此品牌暂无已发布商品。"
+        )
+        "हिन्दी" -> mapOf(
+            "Univance update available" to "Univance का अपडेट उपलब्ध है", "Update now" to "अभी अपडेट करें", "Later" to "बाद में",
+            "A world of services, all in one place" to "एक ही जगह पर कई सेवाएँ", "VIEW ALL" to "सभी देखें", "We're here whenever you need us" to "ज़रूरत पड़ने पर हम यहाँ हैं",
+            "Start a travel request" to "यात्रा अनुरोध शुरू करें", "Ticket requests are available to upgraded accounts." to "टिकट अनुरोध अपग्रेड किए गए खातों के लिए उपलब्ध हैं।",
+            "Watch via authorized provider" to "अधिकृत प्रदाता के माध्यम से देखें", "Sign in to participate" to "भाग लेने के लिए साइन इन करें", "Join activity" to "गतिविधि में शामिल हों",
+            "Travel request" to "यात्रा अनुरोध", "Submit an enquiry. This does not issue or confirm a ticket." to "यह केवल पूछताछ है; इससे टिकट जारी या पुष्टि नहीं होता।",
+            "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "अभी टिकट अनुरोध केवल अपग्रेड खातों के लिए हैं। यहाँ अग्रिम भुगतान नहीं लिया जाता।",
+            "Discover" to "खोजें", "Search services and experiences" to "सेवाएँ और अनुभव खोजें", "Secure sign-in powered by Firebase Authentication." to "Firebase Authentication द्वारा सुरक्षित साइन-इन।",
+            "Unlock more Univance experiences" to "Univance के और अनुभव खोलें", "Sign in to add optional profile details." to "वैकल्पिक प्रोफ़ाइल विवरण जोड़ने के लिए साइन इन करें।",
+            "Text size" to "टेक्स्ट का आकार", "Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration." to "आपका खाता Firebase Authentication से सुरक्षित है। अपग्रेड पहुँच केवल Univance प्रशासन देता है।",
+            "Optional analytics & crash diagnostics" to "वैकल्पिक एनालिटिक्स और क्रैश रिपोर्ट", "Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected." to "सामूहिक आँकड़े और क्रैश रिपोर्ट वैकल्पिक हैं और डिफ़ॉल्ट रूप से बंद हैं; संदेश या निजी सामग्री एकत्र नहीं होती।",
+            "Your requests and updates will appear here." to "आपके अनुरोध और अपडेट यहाँ दिखाई देंगे।", "Send a message to the Univance support team. Your request receives a tracking reference." to "Univance सहायता टीम को संदेश भेजें; आपको ट्रैकिंग संदर्भ मिलेगा।",
+            "Sign in with Google to create and track a support request." to "सहायता अनुरोध बनाने और ट्रैक करने के लिए Google से साइन इन करें।",
+            "Sign in to view your notifications." to "सूचनाएँ देखने के लिए साइन इन करें।", "Travel requests and support history" to "यात्रा अनुरोध और सहायता इतिहास",
+            "Sign in to view your request history." to "अनुरोध इतिहास देखने के लिए साइन इन करें।", "Sign in to view this support conversation." to "यह सहायता बातचीत देखने के लिए साइन इन करें।",
+            "Write a reply…" to "जवाब लिखें…", "This support request is closed." to "यह सहायता अनुरोध बंद है।",
+            "Officially configured brand catalogue" to "कॉन्फ़िगर किया गया ब्रांड कैटलॉग", "No published catalogue items for this brand yet." to "इस ब्रांड के लिए अभी कोई प्रकाशित उत्पाद नहीं है।"
+        )
+        else -> emptyMap()
+    }
+    return dictionary[key] ?: extra[key] ?: common[key] ?: key
 }
 
 @Composable
