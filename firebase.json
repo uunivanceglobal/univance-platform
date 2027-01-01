@@ -1,7 +1,7 @@
 {
   "firestore": { "rules": "firestore.rules", "indexes": "firebase/firestore.indexes.json" },
   "storage": { "rules": "firebase/storage.rules" },
-  "functions": [{ "source": "backend/functions", "codebase": "univance", "runtime": "nodejs20" }],
+  "functions": [{ "source": "backend/functions", "codebase": "univance", "runtime": "nodejs22" }],
   "hosting": {
     "public": "admin-panel",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
