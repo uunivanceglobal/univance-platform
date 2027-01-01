@@ -497,6 +497,14 @@ private fun copyFor(language: String, key: String): String {
             "Watch • Sports • Shows" to "دیکھیں • کھیل • شوز", "Travel across Pakistan" to "پاکستان بھر میں سفر",
             "Explore global opportunities" to "عالمی مواقع دریافت کریں", "Discover global brands" to "عالمی برانڈز دریافت کریں",
             "Tasks and participation" to "کام اور شرکت", "Selected offers & updates" to "منتخب آفرز اور اپ ڈیٹس"
+            "Authorized watch-only streams appear when licensed partners are configured." to "لائسنس یافتہ پارٹنرز کی دستیابی پر مجاز اسٹریمز دکھائی جائیں گی۔",
+            "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "پاکستان کے شہروں کے درمیان سفر کی درخواست دیں؛ آپریشنز ٹیم دستیابی اور کرایے کی تصدیق کرے گی۔",
+            "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "عالمی مواقع دریافت کریں۔ آمدنی کی ضمانت نہیں اور انعامات ابھی فعال نہیں ہیں۔",
+            "Browse global brands. Products appear when catalogues and availability are configured." to "عالمی برانڈز دیکھیں؛ مصنوعات کی فہرست اور دستیابی ترتیب دینے پر دکھائی جائیں گی۔",
+            "Join activities. No rewards are issued until a published policy is active." to "سرگرمیوں میں شامل ہوں؛ پالیسی نافذ ہونے تک انعامات نہیں دیے جائیں گے۔",
+            "Only verified promotions within their active dates are shown." to "صرف تصدیق شدہ پروموشنز مؤثر تاریخوں کے دوران دکھائی جائیں گی۔",
+            "Create a support request, track its reference and chat with the support team." to "سپورٹ درخواست بنائیں، حوالہ نمبر سے پیش رفت دیکھیں اور ٹیم سے گفتگو کریں۔",
+            "Upgrade options will be announced by Univance. No payment is requested now." to "اپ گریڈ کے طریقے Univance اعلان کرے گا۔ فی الحال ادائیگی طلب نہیں کی جاتی۔"
         )
         "العربية" -> mapOf(
             "Live Streaming" to "البث المباشر", "Book Your Tickets" to "احجز تذاكرك", "Discover Your World" to "اكتشف عالمك",
@@ -505,6 +513,14 @@ private fun copyFor(language: String, key: String): String {
             "Watch • Sports • Shows" to "مشاهدة • رياضة • عروض", "Travel across Pakistan" to "السفر في باكستان",
             "Explore global opportunities" to "اكتشف الفرص العالمية", "Discover global brands" to "اكتشف العلامات التجارية العالمية",
             "Tasks and participation" to "المهام والمشاركة", "Selected offers & updates" to "عروض وتحديثات مختارة"
+            "Authorized watch-only streams appear when licensed partners are configured." to "ستظهر البثوث المصرّح بها عند إعداد الشركاء المرخّصين.",
+            "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "أرسل استفسار سفر بين مدن باكستان؛ يؤكد فريق العمليات التوفر والأجرة.",
+            "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "اكتشف الفرص العالمية. لا توجد ضمانات للأرباح ولم تُفعّل المكافآت.",
+            "Browse global brands. Products appear when catalogues and availability are configured." to "تصفّح العلامات العالمية؛ ستظهر المنتجات عند إعداد الكتالوج والتوفر.",
+            "Join activities. No rewards are issued until a published policy is active." to "شارك في الأنشطة؛ لن تُمنح مكافآت قبل تفعيل سياسة معلنة.",
+            "Only verified promotions within their active dates are shown." to "تظهر العروض الموثقة خلال فترة صلاحيتها فقط.",
+            "Create a support request, track its reference and chat with the support team." to "أنشئ طلب دعم وتابع رقمه المرجعي وتواصل مع فريق الدعم.",
+            "Upgrade options will be announced by Univance. No payment is requested now." to "ستعلن Univance خيارات الترقية؛ لا يُطلب أي دفع حالياً."
         )
         "Español" -> mapOf(
             "Live Streaming" to "Transmisión en directo", "Book Your Tickets" to "Reserva tus billetes", "Discover Your World" to "Descubre tu mundo",
@@ -513,6 +529,14 @@ private fun copyFor(language: String, key: String): String {
             "Watch • Sports • Shows" to "Ver • Deportes • Programas", "Travel across Pakistan" to "Viaja por Pakistán",
             "Explore global opportunities" to "Explora oportunidades globales", "Discover global brands" to "Descubre marcas globales",
             "Tasks and participation" to "Tareas y participación", "Selected offers & updates" to "Ofertas y novedades seleccionadas"
+            "Authorized watch-only streams appear when licensed partners are configured." to "Los directos autorizados aparecerán cuando haya socios con licencia.",
+            "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "Envía una consulta de viaje entre ciudades de Pakistán; el equipo confirmará disponibilidad y tarifa.",
+            "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "Explora oportunidades globales. No se garantizan ingresos y las recompensas aún no están activas.",
+            "Browse global brands. Products appear when catalogues and availability are configured." to "Explora marcas globales. Los productos aparecerán cuando haya catálogos y disponibilidad.",
+            "Join activities. No rewards are issued until a published policy is active." to "Participa en actividades. No habrá recompensas hasta que exista una política publicada.",
+            "Only verified promotions within their active dates are shown." to "Solo se muestran promociones verificadas durante sus fechas de vigencia.",
+            "Create a support request, track its reference and chat with the support team." to "Crea una solicitud de soporte, sigue su referencia y conversa con el equipo.",
+            "Upgrade options will be announced by Univance. No payment is requested now." to "Univance anunciará las opciones de mejora. Por ahora no se solicita ningún pago."
         )
         "中文" -> mapOf(
             "Live Streaming" to "直播", "Book Your Tickets" to "预订车票", "Discover Your World" to "探索你的世界",
@@ -521,6 +545,14 @@ private fun copyFor(language: String, key: String): String {
             "Watch • Sports • Shows" to "观看 • 体育 • 节目", "Travel across Pakistan" to "畅游巴基斯坦",
             "Explore global opportunities" to "探索全球机会", "Discover global brands" to "发现全球品牌",
             "Tasks and participation" to "任务与参与", "Selected offers & updates" to "精选优惠与更新"
+            "Authorized watch-only streams appear when licensed partners are configured." to "配置获得许可的合作伙伴后，将显示授权观看直播。",
+            "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "提交巴基斯坦城际出行咨询，运营团队将确认班次和票价。",
+            "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "探索全球机会。收入不作保证，奖励功能尚未启用。",
+            "Browse global brands. Products appear when catalogues and availability are configured." to "浏览全球品牌；配置商品目录和库存后将显示产品。",
+            "Join activities. No rewards are issued until a published policy is active." to "参与活动；正式奖励政策启用前不会发放奖励。",
+            "Only verified promotions within their active dates are shown." to "仅显示有效日期内经过验证的促销活动。",
+            "Create a support request, track its reference and chat with the support team." to "创建支持请求，跟踪编号并与支持团队交流。",
+            "Upgrade options will be announced by Univance. No payment is requested now." to "Univance 将公布升级选项，目前不会要求付款。"
         )
         "हिन्दी" -> mapOf(
             "Live Streaming" to "लाइव स्ट्रीमिंग", "Book Your Tickets" to "अपने टिकट बुक करें", "Discover Your World" to "अपनी दुनिया खोजें",
@@ -529,6 +561,14 @@ private fun copyFor(language: String, key: String): String {
             "Watch • Sports • Shows" to "देखें • खेल • शो", "Travel across Pakistan" to "पाकिस्तान भर में यात्रा",
             "Explore global opportunities" to "वैश्विक अवसर खोजें", "Discover global brands" to "वैश्विक ब्रांड खोजें",
             "Tasks and participation" to "कार्य और भागीदारी", "Selected offers & updates" to "चुनिंदा ऑफ़र और अपडेट"
+            "Authorized watch-only streams appear when licensed partners are configured." to "लाइसेंस प्राप्त साझेदार जुड़ने पर अधिकृत लाइव स्ट्रीम दिखाई जाएँगी।",
+            "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "पाकिस्तान के शहरों के बीच यात्रा पूछताछ भेजें; संचालन टीम उपलब्धता और किराया बताएगी।",
+            "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "वैश्विक अवसर खोजें। कमाई की गारंटी नहीं है और इनाम अभी सक्रिय नहीं हैं।",
+            "Browse global brands. Products appear when catalogues and availability are configured." to "वैश्विक ब्रांड देखें। कैटलॉग और उपलब्धता तय होने पर उत्पाद दिखेंगे।",
+            "Join activities. No rewards are issued until a published policy is active." to "गतिविधियों में शामिल हों। घोषित नीति लागू होने तक कोई इनाम नहीं मिलेगा।",
+            "Only verified promotions within their active dates are shown." to "केवल मान्य तारीखों के दौरान सत्यापित ऑफ़र दिखाए जाते हैं।",
+            "Create a support request, track its reference and chat with the support team." to "सहायता अनुरोध बनाएँ, संदर्भ से ट्रैक करें और टीम से बात करें।",
+            "Upgrade options will be announced by Univance. No payment is requested now." to "Univance अपग्रेड विकल्प घोषित करेगा। अभी कोई भुगतान नहीं माँगा जाता।"
         )
         else -> emptyMap()
     }
