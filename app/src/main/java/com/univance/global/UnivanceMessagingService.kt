@@ -1,6 +1,8 @@
 package com.univance.global
 
 import android.app.Notification
+import android.app.PendingIntent
+import android.content.Intent
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
@@ -30,6 +32,13 @@ class UnivanceMessagingService : FirebaseMessagingService() {
         }
         val title = message.notification?.title ?: message.data["title"] ?: "Univance update"
         val body = message.notification?.body ?: message.data["body"] ?: "You have a new update."
+        val openApp = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("open_notifications", true)
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            this, 4102, openApp, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)
         } else {
@@ -38,6 +47,7 @@ class UnivanceMessagingService : FirebaseMessagingService() {
         }.setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
             .setContentText(body)
+            .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(this).notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
