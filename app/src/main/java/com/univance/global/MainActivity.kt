@@ -179,7 +179,7 @@ private fun copyFor(language: String, key: String): String {
 }
 
 @Composable
-private fun UnivanceApp() {
+private fun UnivanceApp(user: FirebaseUser?, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("univance_prefs", 0) }
     var page by remember { mutableStateOf("Home") }
@@ -228,7 +228,7 @@ private fun UnivanceApp() {
                     onOpen = { page = it }, onNotifications = { showNotifications = true }
                 )
                 "Profile" -> ProfileScreen(
-                    Modifier.padding(padding), language, darkMode, foreground, cardColor,
+                    Modifier.padding(padding), language, darkMode, foreground, cardColor, user, onGoogleSignIn, onSignOut,
                     onLanguage = { language = it; prefs.edit().putString("language", it).apply() },
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
                     onOpen = { page = it }
