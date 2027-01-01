@@ -597,7 +597,7 @@ private fun UnivanceApp(initialPage: String, user: FirebaseUser?, upgraded: Bool
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), language, user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), language, user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), language, foreground, cardColor, upgraded, { page = "Home" })
-                "Brand Details" -> BrandDetailsScreen(Modifier.padding(padding), selectedBrandId, foreground, cardColor, { page = "Marketplace" })
+                "Brand Details" -> BrandDetailsScreen(Modifier.padding(padding), selectedBrandId, language, foreground, cardColor, { page = "Marketplace" })
                 else -> FeatureScreen(Modifier.padding(padding), targetPage, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { id -> selectedBrandId = id; page = "Brand Details" }, { page = "Home" }, { page = "Ticket Request" })
             }
             }
@@ -1325,7 +1325,7 @@ private fun SupportThreadScreen(
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
             Column(Modifier.weight(1f)) {
                 Text(subject, color = foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text("Status: " + status.replace("_", " "), color = muted, fontSize = 11.sp)
+                Text(copyFor(language, "Status") + ": " + status.replace("_", " "), color = muted, fontSize = 11.sp)
             }
         }
         when {
@@ -1343,7 +1343,7 @@ private fun SupportThreadScreen(
                                 FirebaseStorage.getInstance().reference.child(path).downloadUrl
                                     .addOnSuccessListener { uri -> context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                                     .addOnFailureListener { error -> Toast.makeText(context, error.localizedMessage ?: "Attachment unavailable", Toast.LENGTH_LONG).show() }
-                            }) { Text("Open attachment ${index + 1}") }
+                            }) { Text(copyFor(language, "Open attachment") + " ${index + 1}") }
                         }
                     }
                 }
@@ -1368,7 +1368,7 @@ private fun SupportThreadScreen(
 }
 
 @Composable
-private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: Color, cardColor: Color, back: () -> Unit) {
+private fun BrandDetailsScreen(modifier: Modifier, brandId: String, language: String, foreground: Color, cardColor: Color, back: () -> Unit) {
     var brandName by remember { mutableStateOf("Brand") }
     val products = remember { mutableStateListOf<PublishedItem>() }
     var loading by remember { mutableStateOf(false) }
