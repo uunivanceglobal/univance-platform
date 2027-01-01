@@ -54,7 +54,7 @@ jobs:
       - name: Validate Admin Console module syntax
         run: node --input-type=module --check < admin-panel/app.js
       - name: Run Admin Console integration smoke tests
-        run: node --test tests/admin-console.test.mjs
+        run: node --test tests/admin-console.test.mjs tests/callable-contract.test.mjs
   android-source-check:
     runs-on: ubuntu-latest
     steps:
