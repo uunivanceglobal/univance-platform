@@ -405,7 +405,7 @@ private fun copyFor(language: String, key: String): String {
             "Sign in with Google to create and track a support request." to "سپورٹ درخواست بنانے اور اس کی پیش رفت دیکھنے کے لیے Google سے سائن اِن کریں۔",
             "Sign in to view your notifications." to "اطلاعات دیکھنے کے لیے سائن اِن کریں۔", "Travel requests and support history" to "سفر کی درخواستیں اور سپورٹ ہسٹری",
             "Sign in to view your request history." to "درخواستوں کی ہسٹری دیکھنے کے لیے سائن اِن کریں۔", "Sign in to view this support conversation." to "یہ سپورٹ گفتگو دیکھنے کے لیے سائن اِن کریں۔",
-            "Write a reply…" to "جواب لکھیں…", "This support request is closed." to "یہ سپورٹ درخواست بند ہو چکی ہے۔",
+            "Write a reply…" to "جواب لکھیں…", "Status" to "حیثیت", "Support request created" to "سپورٹ درخواست بن گئی", "Open attachment" to "منسلک فائل کھولیں", "This support request is closed." to "یہ سپورٹ درخواست بند ہو چکی ہے۔",
             "Officially configured brand catalogue" to "برانڈز کی ترتیب شدہ فہرست", "No published catalogue items for this brand yet." to "اس برانڈ کے لیے ابھی کوئی شائع شدہ پروڈکٹ موجود نہیں۔"
         )
         "العربية" -> mapOf(
@@ -423,7 +423,7 @@ private fun copyFor(language: String, key: String): String {
             "Sign in with Google to create and track a support request." to "سجّل الدخول باستخدام Google لإنشاء طلب دعم ومتابعته.",
             "Sign in to view your notifications." to "سجّل الدخول لعرض الإشعارات.", "Travel requests and support history" to "طلبات السفر وسجل الدعم",
             "Sign in to view your request history." to "سجّل الدخول لعرض سجل طلباتك.", "Sign in to view this support conversation." to "سجّل الدخول لعرض محادثة الدعم.",
-            "Write a reply…" to "اكتب رداً…", "This support request is closed." to "طلب الدعم هذا مغلق.",
+            "Write a reply…" to "اكتب رداً…", "Status" to "الحالة", "Support request created" to "تم إنشاء طلب الدعم", "Open attachment" to "فتح المرفق", "This support request is closed." to "طلب الدعم هذا مغلق.",
             "Officially configured brand catalogue" to "كتالوج العلامات التجارية المعتمد", "No published catalogue items for this brand yet." to "لا توجد منتجات منشورة لهذه العلامة التجارية بعد."
         )
         "Español" -> mapOf(
@@ -441,7 +441,7 @@ private fun copyFor(language: String, key: String): String {
             "Sign in with Google to create and track a support request." to "Inicia sesión con Google para crear y seguir una solicitud de soporte.",
             "Sign in to view your notifications." to "Inicia sesión para ver tus notificaciones.", "Travel requests and support history" to "Solicitudes de viaje e historial de soporte",
             "Sign in to view your request history." to "Inicia sesión para ver el historial de solicitudes.", "Sign in to view this support conversation." to "Inicia sesión para ver esta conversación de soporte.",
-            "Write a reply…" to "Escribe una respuesta…", "This support request is closed." to "Esta solicitud de soporte está cerrada.",
+            "Write a reply…" to "Escribe una respuesta…", "Status" to "Estado", "Support request created" to "Solicitud de soporte creada", "Open attachment" to "Abrir archivo adjunto", "This support request is closed." to "Esta solicitud de soporte está cerrada.",
             "Officially configured brand catalogue" to "Catálogo de marcas configurado", "No published catalogue items for this brand yet." to "Aún no hay productos publicados para esta marca."
         )
         "中文" -> mapOf(
@@ -459,7 +459,7 @@ private fun copyFor(language: String, key: String): String {
             "Sign in with Google to create and track a support request." to "使用 Google 登录以创建和跟踪支持请求。",
             "Sign in to view your notifications." to "登录后查看通知。", "Travel requests and support history" to "旅行申请与支持记录",
             "Sign in to view your request history." to "登录后查看申请记录。", "Sign in to view this support conversation." to "登录后查看此支持对话。",
-            "Write a reply…" to "输入回复…", "This support request is closed." to "此支持请求已关闭。",
+            "Write a reply…" to "输入回复…", "Status" to "状态", "Support request created" to "支持请求已创建", "Open attachment" to "打开附件", "This support request is closed." to "此支持请求已关闭。",
             "Officially configured brand catalogue" to "已配置的品牌目录", "No published catalogue items for this brand yet." to "此品牌暂无已发布商品。"
         )
         "हिन्दी" -> mapOf(
@@ -477,7 +477,7 @@ private fun copyFor(language: String, key: String): String {
             "Sign in with Google to create and track a support request." to "सहायता अनुरोध बनाने और ट्रैक करने के लिए Google से साइन इन करें।",
             "Sign in to view your notifications." to "सूचनाएँ देखने के लिए साइन इन करें।", "Travel requests and support history" to "यात्रा अनुरोध और सहायता इतिहास",
             "Sign in to view your request history." to "अनुरोध इतिहास देखने के लिए साइन इन करें।", "Sign in to view this support conversation." to "यह सहायता बातचीत देखने के लिए साइन इन करें।",
-            "Write a reply…" to "जवाब लिखें…", "This support request is closed." to "यह सहायता अनुरोध बंद है।",
+            "Write a reply…" to "जवाब लिखें…", "Status" to "स्थिति", "Support request created" to "सहायता अनुरोध बनाया गया", "Open attachment" to "अटैचमेंट खोलें", "This support request is closed." to "यह सहायता अनुरोध बंद है।",
             "Officially configured brand catalogue" to "कॉन्फ़िगर किया गया ब्रांड कैटलॉग", "No published catalogue items for this brand yet." to "इस ब्रांड के लिए अभी कोई प्रकाशित उत्पाद नहीं है।"
         )
         else -> emptyMap()
