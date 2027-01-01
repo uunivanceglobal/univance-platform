@@ -37,6 +37,9 @@ jobs:
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_UNIVANCE }}
+      - name: Install and compile Cloud Functions
+        working-directory: backend/functions
+        run: npm install --no-audit --no-fund && npm run build
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
       - name: Deploy Univance Firebase services
