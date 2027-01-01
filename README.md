@@ -36,6 +36,8 @@ To configure the Firebase Web App:
 
 Keep `app/google-services.json` out of Git. The app applies the Google Services Gradle plugin only when this file is present. For the final APK workflow, add a GitHub repository secret named `GOOGLE_SERVICES_JSON` containing the base64-encoded complete Android configuration file. The release workflow validates the project ID and Android package before building.
 
+A stable signing key is required for an installable release that can receive future in-place updates. Add protected repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. The workflow prints the key fingerprints so the SHA-1 and SHA-256 can be registered in Firebase Authentication. Never upload the keystore into the repository.
+
 The Google OAuth Web Client ID used by Android is configured in the app. Register the final debug/release SHA-1 and SHA-256 signing fingerprints in Firebase Authentication before testing sign-in on device.
 
 ## Backend and deployment
