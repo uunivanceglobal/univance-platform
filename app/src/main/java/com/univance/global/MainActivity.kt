@@ -3,84 +3,426 @@ package com.univance.global
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { UnivanceApp() } }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { UnivanceApp() }
+    }
 }
 
-private data class Feature(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val locked: Boolean = false)
-@Composable private fun UnivanceApp() {
-    var page by remember { mutableStateOf("Home") }
-    var language by remember { mutableStateOf("English") }
-    val features = listOf(
-        Feature("Live Streaming","Cricket, shows & live events",Icons.Default.PlayCircle),
-        Feature("Book Your Tickets","Pakistan intercity travel",Icons.Default.ConfirmationNumber,true),
-        Feature("Discover & Earn","Explore global opportunities",Icons.Default.Explore,true),
-        Feature("Promotions","Curated announcements",Icons.Default.LocalOffer),
-        Feature("Daily Activities","Your activity center",Icons.Default.TaskAlt),
-        Feature("Marketplace","Explore global brands",Icons.Default.Storefront),
-        Feature("Help & Support","We're here to help",Icons.Default.SupportAgent),
-        Feature("Notifications","Your latest updates",Icons.Default.Notifications)
+private val midnight = Color(0xFF080E1D)
+private val panel = Color(0xFF111C31)
+private val panel2 = Color(0xFF172640)
+private val ice = Color(0xFFEAF1FF)
+private val muted = Color(0xFF92A4C3)
+private val cyan = Color(0xFF69D9E8)
+private val violet = Color(0xFF9A8CFF)
+
+private data class Feature(
+    val title: String, val subtitle: String, val icon: ImageVector,
+    val accent: Color, val page: String, val premium: Boolean = false
+)
+
+private val featureList = listOf(
+    Feature("Live Streaming", "Watch • Sports • Shows", Icons.Default.PlayCircle, Color(0xFF63D9E8), "Live Streaming"),
+    Feature("Book Your Tickets", "Travel across Pakistan", Icons.Default.ConfirmationNumber, Color(0xFFFFC875), "Book Your Tickets", true),
+    Feature("Discover Your World", "Explore global opportunities", Icons.Default.Explore, Color(0xFF9D91FF), "Discover Your World", true),
+    Feature("Marketplace", "Discover global brands", Icons.Default.Store, Color(0xFFFF8EB2), "Marketplace"),
+    Feature("Daily Activities", "Tasks and participation", Icons.Default.TaskAlt, Color(0xFF79D7A6), "Daily Activities"),
+    Feature("Promotions", "Selected offers & updates", Icons.Default.LocalOffer, Color(0xFFFFA66E), "Promotions")
+)
+
+private fun copyFor(language: String, key: String): String {
+    val ur = mapOf(
+        "Welcome to a wider world" to "ایک وسیع دنیا میں خوش آمدید",
+        "Your world. Connected." to "آپ کی دنیا، آپس میں منسلک",
+        "Explore experiences" to "نئے تجربات دریافت کریں",
+        "Discover more" to "مزید دریافت کریں",
+        "Search Univance" to "Univance میں تلاش کریں",
+        "Home" to "ہوم", "Search" to "تلاش", "Activity" to "سرگرمیاں", "Profile" to "پروفائل",
+        "Notifications" to "اطلاعات", "Help & Support" to "مدد اور معاونت",
+        "Upgrade Your Account" to "اپنا اکاؤنٹ اپ گریڈ کریں",
+        "Language" to "زبان", "Appearance" to "ظاہری انداز", "Dark appearance" to "ڈارک تھیم",
+        "Coming soon" to "جلد دستیاب ہوگا", "Back to home" to "ہوم پر واپس جائیں",
+        "No active items yet" to "فی الحال کوئی فعال چیز موجود نہیں",
+        "A global experience is taking shape." to "ایک عالمی تجربہ تشکیل پا رہا ہے۔"
     )
-    MaterialTheme(colorScheme = darkColorScheme(primary=Color(0xFF7C9BFF), background=Color(0xFF090F20), surface=Color(0xFF151F35))) {
-        Scaffold(containerColor=Color(0xFF090F20), bottomBar={
-            NavigationBar(containerColor=Color(0xFF111A2D)) {
-                listOf("Home","Search","History","Profile").forEach { item ->
-                    NavigationBarItem(selected=page==item,onClick={page=item},icon={Icon(when(item){"Search"->Icons.Default.Search;"History"->Icons.Default.History;"Profile"->Icons.Default.Person;else->Icons.Default.Home},null)},label={Text(item)})
+    return if (language == "اردو") ur[key] ?: key else key
+}
+
+@Composable
+private fun UnivanceApp() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("univance_prefs", 0) }
+    var page by remember { mutableStateOf("Home") }
+    var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
+    var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
+    var search by remember { mutableStateOf("") }
+    var showNotifications by remember { mutableStateOf(false) }
+    val background = if (darkMode) midnight else Color(0xFFF3F6FC)
+    val foreground = if (darkMode) ice else Color(0xFF14213A)
+    val cardColor = if (darkMode) panel else Color.White
+    MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = cyan, background = midnight, surface = panel) else lightColorScheme(primary = Color(0xFF3157A6), background = background, surface = Color.White)) {
+        Scaffold(
+            containerColor = background,
+            bottomBar = {
+                if (page != "Ticket Request") {
+                    NavigationBar(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).shadow(18.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)),
+                        containerColor = cardColor,
+                        tonalElevation = 0.dp
+                    ) {
+                        listOf("Home", "Search", "Activity", "Profile").forEach { item ->
+                            val selected = page == item
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { page = item },
+                                icon = {
+                                    Icon(
+                                        when (item) { "Search" -> Icons.Default.Search; "Activity" -> Icons.Default.History; "Profile" -> Icons.Default.Person; else -> Icons.Default.Home },
+                                        contentDescription = item,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                },
+                                label = { Text(if (language == "اردو") copyFor(language, item) else item, fontSize = 10.sp) },
+                                colors = NavigationBarItemDefaults.colors(selectedIconColor = cyan, selectedTextColor = cyan, indicatorColor = if (darkMode) Color(0xFF233958) else Color(0xFFE3ECFF), unselectedIconColor = muted, unselectedTextColor = muted)
+                            )
+                        }
+                    }
                 }
             }
-        }) { pad ->
-            Column(Modifier.fillMaxSize().padding(pad).padding(horizontal=20.dp)) {
-                Spacer(Modifier.height(18.dp))
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text("UNIVANCE",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp); Text("YOUR WORLD. CONNECTED.",color=Color(0xFF9AAAC8),fontSize=10.sp,letterSpacing=1.5.sp) }
-                    IconButton(onClick={page="Notifications"}) { Icon(Icons.Default.Notifications,null,tint=Color.White) }
+        ) { padding ->
+            when (page) {
+                "Home" -> HomeScreen(
+                    modifier = Modifier.padding(padding), language = language, darkMode = darkMode,
+                    foreground = foreground, cardColor = cardColor, search = search,
+                    onSearch = { search = it; page = "Search" },
+                    onOpen = { page = it }, onNotifications = { showNotifications = true }
+                )
+                "Profile" -> ProfileScreen(
+                    Modifier.padding(padding), language, darkMode, foreground, cardColor,
+                    onLanguage = { language = it; prefs.edit().putString("language", it).apply() },
+                    onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
+                    onOpen = { page = it }
+                )
+                "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, { page = it })
+                "Activity" -> SimpleScreen(Modifier.padding(padding), page, language, foreground, cardColor)
+                "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, { page = "Home" })
+                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, { page = "Home" }, { page = "Ticket Request" })
+            }
+            if (showNotifications) {
+                AlertDialog(
+                    onDismissRequest = { showNotifications = false },
+                    containerColor = cardColor,
+                    title = { Text(copyFor(language, "Notifications"), color = foreground) },
+                    text = { Text(copyFor(language, "No active items yet"), color = muted) },
+                    confirmButton = { TextButton(onClick = { showNotifications = false }) { Text("OK") } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(
+    modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color,
+    search: String, onSearch: (String) -> Unit, onOpen: (String) -> Unit, onNotifications: () -> Unit
+) {
+    val transition = rememberInfiniteTransition(label = "hero")
+    val pulse by transition.animateFloat(0.92f, 1.04f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "pulse")
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF5ED9E7), Color(0xFF8276FF)))), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Public, null, tint = Color.White, modifier = Modifier.size(26.dp))
                 }
-                Spacer(Modifier.height(22.dp))
-                if(page=="Home") {
-                    Box(Modifier.fillMaxWidth().height(164.dp).background(Brush.linearGradient(listOf(Color(0xFF304C9A),Color(0xFF6C3FA2))),RoundedCornerShape(24.dp)).padding(20.dp)) {
-                        Column(Modifier.align(Alignment.CenterStart)) { Text("A world of possibilities",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold); Spacer(Modifier.height(8.dp)); Text("Discover services, experiences and opportunities.",color=Color(0xFFE0E6FF),fontSize=13.sp) }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF182943)),shape=RoundedCornerShape(14.dp)) { Text("  Welcome to Univance  •  Your global platform",Modifier.padding(14.dp),color=Color(0xFFDDE6FF),fontSize=12.sp) }
-                    Spacer(Modifier.height(20.dp))
-                    Text("Explore Univance",color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Bold)
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("UNIVANCE", color = foreground, fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp)
+                    Text(copyFor(language, "Your world. Connected."), color = muted, fontSize = 10.sp, letterSpacing = 1.sp)
+                }
+                IconButton(onClick = onNotifications) {
+                    Icon(Icons.Default.NotificationsNone, null, tint = foreground)
+                }
+            }
+        }
+        item {
+            Box(
+                Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(28.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF142D52), Color(0xFF342A69), Color(0xFF17475B))))
+                    .padding(20.dp)
+            ) {
+                Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.66f)) {
+                    Text("GLOBAL / 001", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.height(12.dp))
-                    LazyVerticalGrid(columns=GridCells.Fixed(2),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        items(features) { f -> Card(Modifier.fillMaxWidth().height(132.dp).clickable { page=f.title },shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF151F35))) {
-                            Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.SpaceBetween) { Icon(f.icon,null,tint=Color(0xFF91AAFF),modifier=Modifier.size(28.dp)); Column { Text(f.title,color=Color.White,fontWeight=FontWeight.SemiBold,fontSize=14.sp); Text(if(f.locked)"Upgrade required" else f.subtitle,color=Color(0xFF9AAAC8),fontSize=10.sp,maxLines=1) } }
-                        } }
+                    Text(copyFor(language, "Welcome to a wider world"), color = Color.White, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(9.dp))
+                    Text(copyFor(language, "Explore experiences"), color = Color(0xFFC5D8F3), fontSize = 12.sp)
+                    Spacer(Modifier.height(15.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clip(CircleShape).background(Color(0xFF72D9E8)).clickable { onOpen("Discover Your World") }.padding(horizontal = 14.dp, vertical = 9.dp)) {
+                        Text(copyFor(language, "Discover more"), color = Color(0xFF082033), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp)); Icon(Icons.Default.ArrowForward, null, tint = Color(0xFF082033), modifier = Modifier.size(14.dp))
                     }
-                } else if(page=="Profile") {
-                    Text("Your account",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
-                    Spacer(Modifier.height(20.dp)); Text("Language",color=Color.White)
-                    listOf("English","اردو","中文","हिन्दी").forEach { lang -> Row(Modifier.fillMaxWidth().clickable{language=lang}.padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically){Text(lang, modifier=Modifier.weight(1f), color=Color.White); if(language==lang) Icon(Icons.Default.Check,null,tint=Color(0xFF91AAFF))} }
-                    Spacer(Modifier.height(20.dp)); Button(onClick={page="Upgrade Your Account"}){Text("Upgrade Your Account")}
-                } else {
-                    Text(page,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
-                    Spacer(Modifier.height(14.dp))
-                    Text(when(page){"Live Streaming"->"No authorized live content is available yet. Check back soon.";"Book Your Tickets"->"Ticket requests will be available to upgraded accounts. No advance payment is collected through Univance.";"Discover & Earn"->"Global discovery experiences are coming soon. Rewards are not enabled.";"Upgrade Your Account"->"Soon you'll be able to upgrade your account and unlock additional Univance services.";"Marketplace"->"Global brand experiences are coming soon.";"Promotions"->"No promotions are active yet.";"Daily Activities"->"Your Task Center is coming soon.";"Search"->"Search configured Univance content as it becomes available.";"History"->"Your requests, support tickets and notifications will appear here.";"Notifications"->"You're all caught up.";"Help & Support"->"Support requests will be available soon.";else->"Coming soon."},color=Color(0xFFB7C4DE),fontSize=15.sp)
-                    Spacer(Modifier.height(20.dp)); OutlinedButton(onClick={page="Home"}){Text("Back to Home")}
                 }
+                GlobeArtwork(Modifier.align(Alignment.CenterEnd).size(166.dp), pulse)
+                Text("01 / 06", Modifier.align(Alignment.BottomEnd), color = Color(0xFFB4C9E8), fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable { onOpen("Search") }.padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Search, null, tint = muted)
+                Spacer(Modifier.width(10.dp))
+                Text(copyFor(language, "Search Univance"), color = muted, fontSize = 13.sp)
+                Spacer(Modifier.weight(1f)); Icon(Icons.Default.Tune, null, tint = muted, modifier = Modifier.size(18.dp))
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(copyFor(language, "Explore experiences"), color = foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text("A world of services, all in one place", color = muted, fontSize = 11.sp)
+                }
+                Text("VIEW ALL", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            }
+        }
+        items(featureList) { feature ->
+            FeatureCard(feature, cardColor, foreground) { onOpen(feature.page) }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cardColor).clickable { onOpen("Help & Support") }.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF203B55)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.SupportAgent, null, tint = cyan)
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(copyFor(language, "Help & Support"), color = foreground, fontWeight = FontWeight.SemiBold)
+                    Text("We're here whenever you need us", color = muted, fontSize = 11.sp)
+                }
+                Icon(Icons.Default.ChevronRight, null, tint = muted)
+            }
+        }
+        item { Text("UNIVANCE  •  YOUR WORLD, CONNECTED", color = muted, fontSize = 9.sp, letterSpacing = 1.3.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) }
+    }
+}
+
+@Composable
+private fun GlobeArtwork(modifier: Modifier, pulse: Float) {
+    Canvas(modifier) {
+        val c = Offset(size.width / 2, size.height / 2)
+        val radius = size.minDimension * 0.39f * pulse
+        drawCircle(Brush.radialGradient(listOf(Color(0xFF8DEAF0).copy(alpha = .26f), Color(0xFF8C8CFF).copy(alpha = .04f), Color.Transparent), c, radius * 1.5f), radius * 1.5f, c)
+        drawCircle(Color(0xFF83DDEB).copy(alpha = .8f), radius, c, style = Stroke(width = 1.4.dp.toPx()))
+        drawOval(Color(0xFF9EABFF).copy(alpha = .65f), topLeft = Offset(c.x - radius * .48f, c.y - radius), size = androidx.compose.ui.geometry.Size(radius * .96f, radius * 2), style = Stroke(width = 1.dp.toPx()))
+        drawOval(Color(0xFF9EABFF).copy(alpha = .55f), topLeft = Offset(c.x - radius, c.y - radius * .38f), size = androidx.compose.ui.geometry.Size(radius * 2, radius * .76f), style = Stroke(width = 1.dp.toPx()))
+        val nodes = listOf(Offset(c.x - radius * .72f, c.y - radius * .32f), Offset(c.x + radius * .62f, c.y - radius * .62f), Offset(c.x + radius * .85f, c.y + radius * .28f), Offset(c.x - radius * .22f, c.y + radius * .78f))
+        nodes.forEachIndexed { i, p ->
+            drawLine(Color(0xFF70DCE8).copy(alpha = .65f), c, p, strokeWidth = 1.dp.toPx(), cap = StrokeCap.Round)
+            drawCircle(Color(0xFF8DEAF0), 3.5.dp.toPx(), p)
+        }
+        drawCircle(Color.White, 3.dp.toPx(), c)
+    }
+}
+
+@Composable
+private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(21.dp)).background(cardColor)
+            .border(1.dp, feature.accent.copy(alpha = .14f), RoundedCornerShape(21.dp))
+            .clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).background(feature.accent.copy(alpha = .13f)), contentAlignment = Alignment.Center) {
+            Icon(feature.icon, null, tint = feature.accent, modifier = Modifier.size(26.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(feature.title, color = foreground, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Spacer(Modifier.height(3.dp))
+            Text(feature.subtitle, color = muted, fontSize = 11.sp)
+        }
+        if (feature.premium) Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875), modifier = Modifier.size(16.dp))
+        else Icon(Icons.Default.ChevronRight, null, tint = muted)
+    }
+}
+
+@Composable
+private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, back: () -> Unit, ticket: () -> Unit) {
+    val details = when (page) {
+        "Live Streaming" -> "Watch-only experiences. Univance will show authorized broadcaster destinations when licensing and content partners are configured."
+        "Book Your Tickets" -> "Request intercity travel in Pakistan. A request is not a confirmed ticket; availability and fare are confirmed by the operations team."
+        "Discover Your World" -> "Explore global discovery experiences and eligible opportunities. Earnings are not guaranteed and rewards are not enabled yet."
+        "Marketplace" -> "Explore curated international brands. Listings will appear when official catalog information and service availability are configured."
+        "Daily Activities" -> "Participate in activities published by Univance. Reward features remain disabled until the official policy is announced."
+        "Promotions" -> "Only verified, active promotions published by Univance will appear here."
+        "Help & Support" -> "Create a support request, follow its reference number and continue the conversation with our support team."
+        else -> copyFor(language, "A global experience is taking shape.")
+    }
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
+            Text(page, color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(18.dp))
+        Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(0xFF183D61), Color(0xFF48366E)))), contentAlignment = Alignment.Center) {
+            Icon(when(page) {
+                "Live Streaming" -> Icons.Default.PlayCircle
+                "Book Your Tickets" -> Icons.Default.TravelExplore
+                "Discover Your World" -> Icons.Default.Public
+                "Marketplace" -> Icons.Default.Store
+                "Daily Activities" -> Icons.Default.TaskAlt
+                "Promotions" -> Icons.Default.LocalOffer
+                else -> Icons.Default.SupportAgent
+            }, null, tint = cyan, modifier = Modifier.size(68.dp))
+        }
+        Spacer(Modifier.height(22.dp))
+        Text(page, color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text(details, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
+        Spacer(Modifier.height(20.dp))
+        if (page == "Book Your Tickets") {
+            Button(onClick = ticket, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF68D6E4), contentColor = Color(0xFF071624))) {
+                Text("Start a travel request", fontWeight = FontWeight.Bold)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.HourglassTop, null, tint = cyan)
+                Spacer(Modifier.width(10.dp)); Text(copyFor(language, "Coming soon"), color = foreground, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor: Color, back: () -> Unit) {
+    var from by remember { mutableStateOf("") }
+    var to by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf("") }
+    var passengers by remember { mutableStateOf("1") }
+    var contact by remember { mutableStateOf("") }
+    var pickup by remember { mutableStateOf(false) }
+    var address by remember { mutableStateOf("") }
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }; Text("Travel request", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
+        Text("Submit an enquiry. This does not issue or confirm a ticket.", color = muted, fontSize = 12.sp)
+        Spacer(Modifier.height(18.dp))
+        FormField("Departure city", from, { from = it }, cardColor, foreground)
+        FormField("Destination city", to, { to = it }, cardColor, foreground)
+        FormField("Travel date (YYYY-MM-DD)", date, { date = it }, cardColor, foreground)
+        FormField("Passengers (1–12)", passengers, { passengers = it }, cardColor, foreground)
+        FormField("Contact number or email", contact, { contact = it }, cardColor, foreground)
+        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = pickup, onCheckedChange = { pickup = it }); Text("I need home pickup", color = foreground) }
+        if (pickup) FormField("Pickup address", address, { address = it }, cardColor, foreground)
+        Spacer(Modifier.height(8.dp))
+        Text("Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Spacer(Modifier.height(15.dp))
+        Button(onClick = back, modifier = Modifier.fillMaxWidth(), enabled = false) { Text("Submit request — upgrade required") }
+    }
+}
+
+@Composable
+private fun FormField(label: String, value: String, onValue: (String) -> Unit, cardColor: Color, foreground: Color) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Text(label, color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        BasicTextField(value, onValue, Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(cardColor).padding(15.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (value.isEmpty()) Text(label, color = muted, fontSize = 13.sp); inner() })
+    }
+}
+
+@Composable
+private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color, query: String, onQuery: (String) -> Unit, onOpen: (String) -> Unit) {
+    Column(modifier.fillMaxSize().padding(22.dp)) {
+        Text("Discover", color = foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("Search across Univance", color = muted, fontSize = 12.sp)
+        Spacer(Modifier.height(18.dp))
+        BasicTextField(query, onQuery, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(16.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (query.isEmpty()) Text("Search services and experiences", color = muted); inner() })
+        Spacer(Modifier.height(18.dp))
+        featureList.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) }.forEach { item ->
+            FeatureCard(item, cardColor, foreground) { onOpen(item.page) }
+            Spacer(Modifier.height(10.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+        Text("Your profile", color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cardColor).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(54.dp).clip(CircleShape).background(Brush.linearGradient(listOf(cyan, violet))), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
+            Spacer(Modifier.width(14.dp)); Column { Text("Welcome to Univance", color = foreground, fontWeight = FontWeight.Bold); Text("Sign in to personalize your profile", color = muted, fontSize = 11.sp) }
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(copyFor(language, "Upgrade Your Account"), color = foreground, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable { onOpen("Upgrade Your Account") }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(12.dp)); Text("Unlock more Univance experiences", color = foreground, modifier = Modifier.weight(1f)); Icon(Icons.Default.ChevronRight, null, tint = muted)
+        }
+        Spacer(Modifier.height(22.dp))
+        Text(copyFor(language, "Language"), color = foreground, fontWeight = FontWeight.Bold)
+        listOf("English", "اردو", "中文", "हिन्दी", "العربية", "Español").forEach { item ->
+            Row(Modifier.fillMaxWidth().clickable { onLanguage(item) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(item, color = foreground, modifier = Modifier.weight(1f)); if (language == item) Icon(Icons.Default.CheckCircle, null, tint = cyan)
+            }
+        }
+        Divider(color = muted.copy(alpha = .25f))
+        Row(Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(copyFor(language, "Dark appearance"), color = foreground, modifier = Modifier.weight(1f)); Switch(checked = darkMode, onCheckedChange = onDark)
+        }
+        Text("Account security and Google sign-in will be enabled with Firebase integration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+    }
+}
+
+@Composable
+private fun SimpleScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color) {
+    Column(modifier.fillMaxSize().padding(22.dp)) {
+        Text(if (page == "Activity") "Your activity" else page, color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        Text(copyFor(language, "No active items yet"), color = muted, fontSize = 14.sp)
+        Spacer(Modifier.height(15.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.History, null, tint = cyan); Spacer(Modifier.width(12.dp)); Text("Your requests and updates will appear here.", color = muted, fontSize = 12.sp)
         }
     }
 }
