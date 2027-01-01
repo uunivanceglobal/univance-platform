@@ -626,10 +626,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                 }
             }
         } else {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.HourglassTop, null, tint = cyan)
-                Spacer(Modifier.width(10.dp)); Text(copyFor(language, "Coming soon"), color = foreground, fontWeight = FontWeight.SemiBold)
-            }
+            EmptyState(Icons.Default.AutoAwesome, copyFor(language, "Coming soon"), details, foreground)
         }
     }
 }
@@ -923,7 +920,7 @@ private fun NotificationsScreen(
                 Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
             }
             loading -> CircularProgressIndicator(color = cyan)
-            notices.isEmpty() -> Text("You're all caught up. New updates will appear here.", color = muted, fontSize = 13.sp)
+            notices.isEmpty() -> EmptyState(Icons.Default.NotificationsNone, "You're all caught up", "New Univance updates will appear here.", foreground)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(notices) { notice ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable {
@@ -992,7 +989,7 @@ private fun HistoryScreen(
                 Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
             }
             loading -> CircularProgressIndicator(color = cyan)
-            entries.isEmpty() -> Text("Your requests and support tickets will appear here.", color = muted, fontSize = 13.sp)
+            entries.isEmpty() -> EmptyState(Icons.Default.Inbox, "No activity yet", "Your travel requests and support tickets will appear here.", foreground)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(entries) { item ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable(enabled = item.kind == "Support request") { onOpenSupport(item.id) }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1126,5 +1123,20 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: 
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyState(icon: ImageVector, title: String, subtitle: String, foreground: Color) {
+    val transition = rememberInfiniteTransition(label = "empty-state")
+    val alpha by transition.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "empty-pulse")
+    Column(Modifier.fillMaxWidth().padding(vertical = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(76.dp).clip(CircleShape).background(Color(0xFF203A52).copy(alpha = alpha)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = title, tint = cyan.copy(alpha = alpha), modifier = Modifier.size(34.dp))
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(title, color = foreground, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Spacer(Modifier.height(5.dp))
+        Text(subtitle, color = muted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
