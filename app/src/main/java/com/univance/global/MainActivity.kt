@@ -400,7 +400,7 @@ private fun copyFor(language: String, key: String): String {
         "اردو" -> mapOf(
             "Univance update available" to "Univance کی نئی اپ ڈیٹ دستیاب ہے", "Update now" to "ابھی اپ ڈیٹ کریں", "Later" to "بعد میں",
             "A world of services, all in one place" to "تمام خدمات ایک ہی جگہ", "VIEW ALL" to "سب دیکھیں", "We're here whenever you need us" to "ہم آپ کی مدد کے لیے موجود ہیں",
-            "Start a travel request" to "سفر کی درخواست شروع کریں", "Ticket requests are available to upgraded accounts." to "ٹکٹ کی درخواست صرف اپ گریڈ اکاؤنٹس کے لیے دستیاب ہے۔",
+            "Start a travel request" to "سفر کی درخواست شروع کریں", "Ticket requests are available to upgraded accounts." to "ٹکٹ کی درخواست صرف اپ گریڈ اکاؤنٹس کے لیے دستیاب ہے۔", "Global opportunities are available to upgraded accounts." to "عالمی مواقع صرف اپ گریڈ اکاؤنٹس کے لیے دستیاب ہیں۔",
             "Watch via authorized provider" to "مجاز فراہم کنندہ کے ذریعے دیکھیں", "Sign in to participate" to "شرکت کے لیے سائن اِن کریں", "Join activity" to "سرگرمی میں شامل ہوں",
             "Travel request" to "سفر کی درخواست", "Submit an enquiry. This does not issue or confirm a ticket." to "یہ صرف معلوماتی درخواست ہے؛ اس سے ٹکٹ جاری یا تصدیق نہیں ہوتا۔",
             "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "فی الحال ٹکٹ کی درخواست صرف اپ گریڈ اکاؤنٹس کے لیے ہے۔ یہاں پیشگی ادائیگی نہیں لی جاتی۔",
@@ -418,7 +418,7 @@ private fun copyFor(language: String, key: String): String {
         "العربية" -> mapOf(
             "Univance update available" to "تحديث Univance متاح", "Update now" to "حدّث الآن", "Later" to "لاحقاً",
             "A world of services, all in one place" to "عالم من الخدمات في مكان واحد", "VIEW ALL" to "عرض الكل", "We're here whenever you need us" to "نحن هنا لمساعدتك",
-            "Start a travel request" to "ابدأ طلب سفر", "Ticket requests are available to upgraded accounts." to "طلبات التذاكر متاحة للحسابات المطوّرة فقط.",
+            "Start a travel request" to "ابدأ طلب سفر", "Ticket requests are available to upgraded accounts." to "طلبات التذاكر متاحة للحسابات المطوّرة فقط.", "Global opportunities are available to upgraded accounts." to "الفرص العالمية متاحة للحسابات المطوّرة فقط.",
             "Watch via authorized provider" to "شاهد عبر مزوّد معتمد", "Sign in to participate" to "سجّل الدخول للمشاركة", "Join activity" to "انضم إلى النشاط",
             "Travel request" to "طلب سفر", "Submit an enquiry. This does not issue or confirm a ticket." to "هذا استفسار فقط ولا يصدر تذكرة أو يؤكدها.",
             "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "طلبات التذاكر متاحة حالياً للحسابات المطوّرة فقط. لا يتم تحصيل دفعة مقدّمة هنا.",
@@ -436,7 +436,7 @@ private fun copyFor(language: String, key: String): String {
         "Español" -> mapOf(
             "Univance update available" to "Actualización de Univance disponible", "Update now" to "Actualizar ahora", "Later" to "Más tarde",
             "A world of services, all in one place" to "Un mundo de servicios en un solo lugar", "VIEW ALL" to "VER TODO", "We're here whenever you need us" to "Estamos aquí cuando nos necesites",
-            "Start a travel request" to "Iniciar solicitud de viaje", "Ticket requests are available to upgraded accounts." to "Las solicitudes de billetes están disponibles para cuentas mejoradas.",
+            "Start a travel request" to "Iniciar solicitud de viaje", "Ticket requests are available to upgraded accounts." to "Las solicitudes de billetes están disponibles para cuentas mejoradas.", "Global opportunities are available to upgraded accounts." to "Las oportunidades globales están disponibles para cuentas mejoradas.",
             "Watch via authorized provider" to "Ver mediante proveedor autorizado", "Sign in to participate" to "Inicia sesión para participar", "Join activity" to "Unirse a la actividad",
             "Travel request" to "Solicitud de viaje", "Submit an enquiry. This does not issue or confirm a ticket." to "Envía una consulta; no emite ni confirma un billete.",
             "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "Las solicitudes de billetes son solo para cuentas mejoradas. No se cobra ningún anticipo.",
@@ -454,7 +454,7 @@ private fun copyFor(language: String, key: String): String {
         "中文" -> mapOf(
             "Univance update available" to "Univance 有可用更新", "Update now" to "立即更新", "Later" to "稍后",
             "A world of services, all in one place" to "多种服务，一站尽享", "VIEW ALL" to "查看全部", "We're here whenever you need us" to "我们随时为你提供帮助",
-            "Start a travel request" to "开始旅行申请", "Ticket requests are available to upgraded accounts." to "升级账户可提交车票申请。",
+            "Start a travel request" to "开始旅行申请", "Ticket requests are available to upgraded accounts." to "升级账户可提交车票申请。", "Global opportunities are available to upgraded accounts." to "全球机会仅对升级账户开放。",
             "Watch via authorized provider" to "通过授权服务商观看", "Sign in to participate" to "登录后参与", "Join activity" to "参加活动",
             "Travel request" to "旅行申请", "Submit an enquiry. This does not issue or confirm a ticket." to "此操作仅提交咨询，不代表出票或确认车票。",
             "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "目前仅升级账户可提交车票申请，此处不收取预付款。",
@@ -472,7 +472,7 @@ private fun copyFor(language: String, key: String): String {
         "हिन्दी" -> mapOf(
             "Univance update available" to "Univance का अपडेट उपलब्ध है", "Update now" to "अभी अपडेट करें", "Later" to "बाद में",
             "A world of services, all in one place" to "एक ही जगह पर कई सेवाएँ", "VIEW ALL" to "सभी देखें", "We're here whenever you need us" to "ज़रूरत पड़ने पर हम यहाँ हैं",
-            "Start a travel request" to "यात्रा अनुरोध शुरू करें", "Ticket requests are available to upgraded accounts." to "टिकट अनुरोध अपग्रेड किए गए खातों के लिए उपलब्ध हैं।",
+            "Start a travel request" to "यात्रा अनुरोध शुरू करें", "Ticket requests are available to upgraded accounts." to "टिकट अनुरोध अपग्रेड किए गए खातों के लिए उपलब्ध हैं।", "Global opportunities are available to upgraded accounts." to "वैश्विक अवसर केवल अपग्रेड खातों के लिए उपलब्ध हैं।",
             "Watch via authorized provider" to "अधिकृत प्रदाता के माध्यम से देखें", "Sign in to participate" to "भाग लेने के लिए साइन इन करें", "Join activity" to "गतिविधि में शामिल हों",
             "Travel request" to "यात्रा अनुरोध", "Submit an enquiry. This does not issue or confirm a ticket." to "यह केवल पूछताछ है; इससे टिकट जारी या पुष्टि नहीं होता।",
             "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here." to "अभी टिकट अनुरोध केवल अपग्रेड खातों के लिए हैं। यहाँ अग्रिम भुगतान नहीं लिया जाता।",
