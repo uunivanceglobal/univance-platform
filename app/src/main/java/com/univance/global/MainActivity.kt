@@ -1230,7 +1230,7 @@ private fun SupportRequestScreen(
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(description, { description = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(13.dp)).background(cardColor).padding(15.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (description.isEmpty()) Text(copyFor(language, "How can we help?"), color = muted); inner() })
             }
-            reference?.let { Text("Support request created: $it", color = Color(0xFF69D9A5), fontWeight = FontWeight.Bold) }
+            reference?.let { Text(copyFor(language, "Support request created") + ": $it", color = Color(0xFF69D9A5), fontWeight = FontWeight.Bold) }
             Button(
                 onClick = {
                     sending = true
