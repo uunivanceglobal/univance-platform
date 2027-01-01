@@ -296,6 +296,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
     var search by remember { mutableStateOf("") }
     var supportThreadId by remember { mutableStateOf("") }
+    var selectedBrandId by remember { mutableStateOf("") }
     val openPage: (String) -> Unit = { target ->
         page = target
         if (analyticsEnabled && FirebaseApp.getApps(context).isNotEmpty()) {
@@ -357,7 +358,8 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
-                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { page = "Home" }, { page = "Ticket Request" })
+                "Brand Details" -> BrandDetailsScreen(Modifier.padding(padding), selectedBrandId, foreground, cardColor, { page = "Marketplace" })
+                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { id -> selectedBrandId = id; page = "Brand Details" }, { page = "Home" }, { page = "Ticket Request" })
             }
         }
         }
@@ -516,7 +518,7 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, o
 }
 
 @Composable
-private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, user: FirebaseUser?, onGoogleSignIn: () -> Unit, back: () -> Unit, ticket: () -> Unit) {
+private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, user: FirebaseUser?, onGoogleSignIn: () -> Unit, onBrandSelected: (String) -> Unit, back: () -> Unit, ticket: () -> Unit) {
     val context = LocalContext.current
     var listings by remember(page) { mutableStateOf<List<PublishedItem>>(emptyList()) }
     var loadingListings by remember(page) { mutableStateOf(false) }
@@ -585,7 +587,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         } else if (listings.isNotEmpty()) {
             participationMessage?.let { Text(it, color = Color(0xFF69D9A5), fontSize = 12.sp) }
             listings.forEach { item ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(cardColor).clickable(enabled = page == "Marketplace") { onBrandSelected(item.id) }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (item.imageUrl.startsWith("https://")) {
                         AsyncImage(model = item.imageUrl, contentDescription = item.title, modifier = Modifier.size(62.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
                     } else {
@@ -1065,6 +1067,51 @@ private fun SupportThreadScreen(
                         .addOnSuccessListener { reply = ""; sending = false; refresh() }
                         .addOnFailureListener { error -> sending = false; Toast.makeText(context, error.localizedMessage ?: "Could not send reply", Toast.LENGTH_LONG).show() }
                 }) { Icon(Icons.Default.Send, null, tint = cyan) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: Color, cardColor: Color, back: () -> Unit) {
+    var brandName by remember { mutableStateOf("Brand") }
+    val products = remember { mutableStateListOf<PublishedItem>() }
+    var loading by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    LaunchedEffect(brandId) {
+        if (FirebaseApp.getApps(context).isNotEmpty()) {
+            loading = true
+            val db = FirebaseFirestore.getInstance()
+            db.collection("brands").document(brandId).get().addOnSuccessListener { brand ->
+                brandName = brand.getString("title") ?: "Brand"
+                db.collection("catalog").whereEqualTo("brand", brandName).whereEqualTo("status", "published").limit(50).get()
+                    .addOnSuccessListener { result ->
+                        products.clear()
+                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "")) }
+                        loading = false
+                    }.addOnFailureListener { loading = false }
+            }.addOnFailureListener { loading = false }
+        }
+    }
+    Column(modifier.fillMaxSize().padding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
+            Text(brandName, color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("Officially configured brand catalogue", color = muted, fontSize = 11.sp)
+        Spacer(Modifier.height(14.dp))
+        when {
+            loading -> CircularProgressIndicator(color = cyan)
+            products.isEmpty() -> Text("No published catalogue items for this brand yet.", color = muted, fontSize = 13.sp)
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(products) { item ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (item.imageUrl.startsWith("https://")) AsyncImage(model = item.imageUrl, contentDescription = item.title, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+                        else Icon(Icons.Default.Inventory2, null, tint = cyan, modifier = Modifier.size(54.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column { Text(item.title, color = foreground, fontWeight = FontWeight.Bold); Text(item.description, color = muted, fontSize = 11.sp) }
+                    }
+                }
             }
         }
     }
