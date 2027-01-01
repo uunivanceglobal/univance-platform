@@ -23,6 +23,7 @@ import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
 import androidx.activity.compose.rememberLauncherForActivityResult
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
@@ -139,6 +140,7 @@ class MainActivity : ComponentActivity() {
         if (FirebaseApp.initializeApp(this) != null) {
             analyticsEnabled = getSharedPreferences("univance_prefs", 0).getBoolean("analytics_enabled", false)
             FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsEnabled)
+            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(analyticsEnabled)
             FirebaseFirestore.getInstance().collection("appConfig").document("current").get().addOnSuccessListener { config ->
                 val minimum = (config.getLong("minimumVersionCode") ?: 1L).toInt()
                 if (minimum > BuildConfig.VERSION_CODE) {
@@ -164,7 +166,10 @@ class MainActivity : ComponentActivity() {
                 onAnalyticsChange = { enabled ->
                     analyticsEnabled = enabled
                     getSharedPreferences("univance_prefs", 0).edit().putBoolean("analytics_enabled", enabled).apply()
-                    if (FirebaseApp.getApps(this).isNotEmpty()) FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(enabled)
+                    if (FirebaseApp.getApps(this).isNotEmpty()) {
+                        FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(enabled)
+                        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
+                    }
                 },
                 onDismissUpdate = { updateInfo = null },
             onSignOut = {
@@ -776,8 +781,8 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         Text("Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Anonymous usage analytics", color = foreground, fontWeight = FontWeight.SemiBold)
-                Text("Optional aggregate usage metrics. No messages or personal content are collected.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text("Optional analytics & crash diagnostics", color = foreground, fontWeight = FontWeight.SemiBold)
+                Text("Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
             Switch(checked = analyticsEnabled, onCheckedChange = onAnalyticsChange)
         }
