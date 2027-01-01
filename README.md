@@ -60,6 +60,13 @@ firebase deploy --only functions,firestore:rules,firestore:indexes,storage,hosti
 
 Firebase Hosting serves the Admin Console from `admin-panel/`. Make sure the local `admin-panel/firebase-config.js` exists before deploying Hosting.
 
+For an owner-approved deployment from GitHub Actions, use the manual **Univance Firebase Deployment** workflow and set its `deploy_firebase` input to true. Before running it, add these repository Actions secrets:
+- `FIREBASE_SERVICE_ACCOUNT_UNIVANCE`: service-account JSON for the existing Firebase project, with deployment permissions.
+- `UNIVANCE_SUPER_ADMIN_UID`: the verified owner's Firebase Authentication UID.
+- `FIREBASE_WEB_CONFIG_JSON`: the Firebase Web App configuration JSON (public client config, not a service-account key).
+
+The workflow writes local deployment configuration only during the runner job and does not commit credentials or config files. It is separate from the Android APK workflow.
+
 ## Product integrity constraints
 
 - Streaming is watch-only and only configured authorized destinations may be shown.
