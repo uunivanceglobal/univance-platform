@@ -328,6 +328,9 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
             }
         }
     }
+    LaunchedEffect(user?.uid) {
+        if (user != null) openPage("Home")
+    }
     val background = if (darkMode) midnight else Color(0xFFF3F6FC)
     val foreground = if (darkMode) ice else Color(0xFF14213A)
     val cardColor = if (darkMode) panel else Color.White
