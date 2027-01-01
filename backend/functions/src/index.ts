@@ -224,6 +224,25 @@ export const setTicketStatus = onCall(async (request) => {
   return { ok: true };
 });
 
+export const setAppUpdateConfig = onCall(async (request) => {
+  const uid = requireAuth(request);
+  await requireAdmin(uid, true);
+  const minimumVersionCode = Number(request.data?.minimumVersionCode);
+  const latestVersionName = cleanText(request.data?.latestVersionName, 30);
+  const updateUrl = cleanText(request.data?.updateUrl, 1000);
+  const message = cleanText(request.data?.message, 300);
+  const forceUpdate = request.data?.forceUpdate === true;
+  if (!Number.isInteger(minimumVersionCode) || minimumVersionCode < 1 || !latestVersionName || !updateUrl.startsWith("https://")) {
+    throw new HttpsError("invalid-argument", "A valid version, HTTPS update URL and message are required.");
+  }
+  await db.collection("appConfig").doc("current").set({
+    minimumVersionCode, latestVersionName, updateUrl, message, forceUpdate,
+    updatedBy: uid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  await audit(uid, "app_update_config_changed", "current", { minimumVersionCode, latestVersionName, forceUpdate });
+  return { ok: true };
+});
+
 export const publishAnnouncement = onCall(async (request) => {
   const uid = requireAuth(request);
   await requireAdmin(uid, false, "content");
