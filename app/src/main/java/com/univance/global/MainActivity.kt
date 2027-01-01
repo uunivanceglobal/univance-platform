@@ -56,6 +56,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -314,7 +315,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = cyan, background = midnight, surface = panel) else lightColorScheme(primary = Color(0xFF3157A6), background = background, surface = Color.White)) {
         CompositionLocalProvider(
             LocalLayoutDirection provides if (language == "اردو" || language == "العربية") LayoutDirection.Rtl else LayoutDirection.Ltr,
-            LocalDensity provides baseDensity.copy(fontScale = baseDensity.fontScale * fontScale)
+            LocalDensity provides Density(density = baseDensity.density, fontScale = baseDensity.fontScale * fontScale)
         ) {
         Scaffold(
             containerColor = background,
