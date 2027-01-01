@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
                     auth?.signOut()
                     GoogleSignIn.getClient(this, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
                     signedInUser = null
+                    upgradedAccount = false
                 }
             )
         }
@@ -540,7 +541,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         Row(Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(copyFor(language, "Dark appearance"), color = foreground, modifier = Modifier.weight(1f)); Switch(checked = darkMode, onCheckedChange = onDark)
         }
-        Text("Account security and Google sign-in will be enabled with Firebase integration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+        Text("Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
     }
 }
 
