@@ -256,6 +256,13 @@ private fun HomeScreen(
     modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color,
     search: String, onSearch: (String) -> Unit, onOpen: (String) -> Unit, onNotifications: () -> Unit
 ) {
+    var activeAnnouncement by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        if (FirebaseApp.getApps(LocalContext.current).isNotEmpty()) {
+            FirebaseFirestore.getInstance().collection("announcements").whereEqualTo("active", true).limit(1).get()
+                .addOnSuccessListener { result -> activeAnnouncement = result.documents.firstOrNull()?.getString("text") }
+        }
+    }
     val transition = rememberInfiniteTransition(label = "hero")
     val pulse by transition.animateFloat(0.92f, 1.04f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "pulse")
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -294,6 +301,13 @@ private fun HomeScreen(
                 }
                 GlobeArtwork(Modifier.align(Alignment.CenterEnd).size(166.dp), pulse)
                 Text("01 / 06", Modifier.align(Alignment.BottomEnd), color = Color(0xFFB4C9E8), fontSize = 9.sp, letterSpacing = 1.5.sp)
+            }
+        }
+        if (!activeAnnouncement.isNullOrBlank()) item {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF203A52)).padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Campaign, null, tint = cyan, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(9.dp))
+                Text(activeAnnouncement ?: "", color = Color(0xFFDDEEFF), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         item {
@@ -387,7 +401,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         else -> null
     }
     LaunchedEffect(page) {
-        if (source != null) {
+        if (source != null && FirebaseApp.getApps(context).isNotEmpty()) {
             loadingListings = true
             val query = if (source == "brands") FirebaseFirestore.getInstance().collection(source).whereEqualTo("enabled", true)
                 else FirebaseFirestore.getInstance().collection(source).whereEqualTo("status", "published")
