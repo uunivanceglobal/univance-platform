@@ -457,7 +457,7 @@ private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor
                     "passengers" to passengers.toIntOrNull(), "pickupRequired" to pickup,
                     "pickupAddress" to address, "contact" to contact, "notes" to notes
                 )).addOnSuccessListener { task ->
-                    val data = task.data as? Map<*, *>
+                    val data = task.getData() as? Map<*, *>
                     confirmation = "Request submitted: " + (data?.get("reference") ?: "Reference pending")
                     submitting = false
                 }.addOnFailureListener { error ->
