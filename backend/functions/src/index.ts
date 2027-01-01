@@ -113,7 +113,8 @@ async function sendUserPush(uid: string, title: string, body: string, data: Reco
     const tokens = batch.map(d => d.get("token") as string);
     try {
       const result = await getMessaging().sendEachForMulticast({
-        tokens, notification: { title, body }, data
+        tokens, notification: { title, body }, data,
+        android: { notification: { clickAction: "OPEN_NOTIFICATIONS" } }
       });
       const invalid = result.responses.map((r, i) =>
         (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? batch[i] : null
@@ -143,7 +144,7 @@ export const sendBroadcastNotification = onCall(async (request) => {
     await batch.commit();
   }
   try {
-    await getMessaging().send({ topic: "univance_all", notification: { title, body }, data: { type: "broadcast" } });
+    await getMessaging().send({ topic: "univance_all", notification: { title, body }, data: { type: "broadcast" }, android: { notification: { clickAction: "OPEN_NOTIFICATIONS" } } });
   } catch (error) {
     console.error("Univance broadcast push failed", error);
   }
