@@ -483,11 +483,11 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onOpen = openPage
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), language, foreground, cardColor, search, { search = it }, openPage)
-                "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { id -> supportThreadId = id; page = "Support Thread" })
-                "Support Thread" -> SupportThreadScreen(Modifier.padding(padding), supportThreadId, user, foreground, cardColor, { page = "Activity" })
-                "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
-                "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
-                "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
+                "Activity" -> HistoryScreen(Modifier.padding(padding), language, user, onGoogleSignIn, foreground, cardColor, { id -> supportThreadId = id; page = "Support Thread" })
+                "Support Thread" -> SupportThreadScreen(Modifier.padding(padding), language, supportThreadId, user, foreground, cardColor, { page = "Activity" })
+                "Notifications" -> NotificationsScreen(Modifier.padding(padding), language, user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
+                "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), language, user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
+                "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), language, foreground, cardColor, upgraded, { page = "Home" })
                 "Brand Details" -> BrandDetailsScreen(Modifier.padding(padding), selectedBrandId, foreground, cardColor, { page = "Marketplace" })
                 else -> FeatureScreen(Modifier.padding(padding), targetPage, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { id -> selectedBrandId = id; page = "Brand Details" }, { page = "Home" }, { page = "Ticket Request" })
             }
@@ -756,7 +756,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
 }
 
 @Composable
-private fun TicketRequestScreen(modifier: Modifier, foreground: Color, cardColor: Color, upgraded: Boolean, back: () -> Unit) {
+private fun TicketRequestScreen(modifier: Modifier, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, back: () -> Unit) {
     var from by remember { mutableStateOf("") }
     var to by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
@@ -951,7 +951,7 @@ private fun SimpleScreen(modifier: Modifier, page: String, language: String, for
 
 @Composable
 private fun SupportRequestScreen(
-    modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
+    modifier: Modifier, language: String, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
     foreground: Color, cardColor: Color, back: () -> Unit
 ) {
     var subject by remember { mutableStateOf("") }
@@ -1040,7 +1040,7 @@ private data class UserNotice(val id: String, val title: String, val body: Strin
 
 @Composable
 private fun NotificationsScreen(
-    modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
+    modifier: Modifier, language: String, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
     foreground: Color, cardColor: Color, back: () -> Unit
 ) {
     val notices = remember { mutableStateListOf<UserNotice>() }
@@ -1172,7 +1172,7 @@ private data class UpdateInfo(val versionName: String, val message: String, val 
 
 @Composable
 private fun SupportThreadScreen(
-    modifier: Modifier, ticketId: String, user: FirebaseUser?, foreground: Color,
+    modifier: Modifier, language: String, ticketId: String, user: FirebaseUser?, foreground: Color,
     cardColor: Color, back: () -> Unit
 ) {
     val messages = remember { mutableStateListOf<UserNotice>() }
