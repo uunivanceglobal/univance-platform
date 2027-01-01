@@ -772,14 +772,14 @@ private fun TicketRequestScreen(modifier: Modifier, language: String, foreground
         Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }; Text("Travel request", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
         Text("Submit an enquiry. This does not issue or confirm a ticket.", color = muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
-        FormField("Departure city", from, { from = it }, cardColor, foreground)
-        FormField("Destination city", to, { to = it }, cardColor, foreground)
-        FormField("Travel date (YYYY-MM-DD)", date, { date = it }, cardColor, foreground)
-        FormField("Passengers (1–12)", passengers, { passengers = it }, cardColor, foreground)
-        FormField("Contact number or email", contact, { contact = it }, cardColor, foreground)
-        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = pickup, onCheckedChange = { pickup = it }); Text("I need home pickup", color = foreground) }
-        if (pickup) FormField("Pickup address", address, { address = it }, cardColor, foreground)
-        FormField("Additional notes (optional)", notes, { notes = it }, cardColor, foreground)
+        FormField(copyFor(language, "Departure city"), from, { from = it }, cardColor, foreground)
+        FormField(copyFor(language, "Destination city"), to, { to = it }, cardColor, foreground)
+        FormField(copyFor(language, "Travel date (YYYY-MM-DD)"), date, { date = it }, cardColor, foreground)
+        FormField(copyFor(language, "Passengers (1–12)"), passengers, { passengers = it }, cardColor, foreground)
+        FormField(copyFor(language, "Contact number or email"), contact, { contact = it }, cardColor, foreground)
+        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = pickup, onCheckedChange = { pickup = it }); Text(copyFor(language, "I need home pickup"), color = foreground) }
+        if (pickup) FormField(copyFor(language, "Pickup address"), address, { address = it }, cardColor, foreground)
+        FormField(copyFor(language, "Additional notes (optional)"), notes, { notes = it }, cardColor, foreground)
         confirmation?.let { Text(it, color = Color(0xFF69D9A5), fontSize = 13.sp) }
         Spacer(Modifier.height(8.dp))
         Text("Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -802,7 +802,7 @@ private fun TicketRequestScreen(modifier: Modifier, language: String, foreground
             },
             modifier = Modifier.fillMaxWidth(),
             enabled = upgraded && !submitting && from.isNotBlank() && to.isNotBlank() && date.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && contact.isNotBlank() && (!pickup || address.isNotBlank())
-        ) { Text(if (submitting) "Submitting…" else "Submit travel request") }
+        ) { Text(if (submitting) "Submitting…" else copyFor(language, "Submit travel request")) }
     }
 }
 
@@ -895,11 +895,11 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         }
         Spacer(Modifier.height(18.dp))
         if (user != null && upgraded) {
-            Text("Additional profile details", color = foreground, fontWeight = FontWeight.Bold)
+            Text(copyFor(language, "Additional profile details"), color = foreground, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            FormField("Country", country, { country = it }, cardColor, foreground)
-            FormField("Phone (optional)", phone, { phone = it }, cardColor, foreground)
-            FormField("Short bio (optional)", bio, { bio = it }, cardColor, foreground)
+            FormField(copyFor(language, "Country"), country, { country = it }, cardColor, foreground)
+            FormField(copyFor(language, "Phone (optional)"), phone, { phone = it }, cardColor, foreground)
+            FormField(copyFor(language, "Short bio (optional)"), bio, { bio = it }, cardColor, foreground)
             Button(onClick = {
                 savingProfile = true
                 FirebaseFirestore.getInstance().collection("users").document(user.uid).update(
@@ -967,17 +967,17 @@ private fun SupportRequestScreen(
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
-            Text("Help & Support", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text(copyFor(language, "Help & Support"), color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         }
         Text("Send a message to the Univance support team. Your request receives a tracking reference.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(18.dp))
         if (user == null) {
             Text("Sign in with Google to create and track a support request.", color = foreground)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+            Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
         } else {
-            FormField("Subject", subject, { subject = it }, cardColor, foreground)
-            Text("Category", color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            FormField(copyFor(language, "Subject"), subject, { subject = it }, cardColor, foreground)
+            Text(copyFor(language, "Category"), color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
             var expanded by remember { mutableStateOf(false) }
             Box {
@@ -990,12 +990,12 @@ private fun SupportRequestScreen(
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { attachmentPicker.launch(arrayOf("image/*", "application/pdf")) }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.AttachFile, null); Spacer(Modifier.width(8.dp)); Text(attachmentUri?.lastPathSegment ?: "Attach image or PDF (under 10 MB)")
+                Icon(Icons.Default.AttachFile, null); Spacer(Modifier.width(8.dp)); Text(attachmentUri?.lastPathSegment ?: copyFor(language, "Attach image or PDF (under 10 MB)"))
             }
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                Text("Describe your issue", color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(copyFor(language, "Describe your issue"), color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
-                BasicTextField(description, { description = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(13.dp)).background(cardColor).padding(15.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (description.isEmpty()) Text("How can we help?", color = muted); inner() })
+                BasicTextField(description, { description = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(13.dp)).background(cardColor).padding(15.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (description.isEmpty()) Text(copyFor(language, "How can we help?"), color = muted); inner() })
             }
             reference?.let { Text("Support request created: $it", color = Color(0xFF69D9A5), fontWeight = FontWeight.Bold) }
             Button(
@@ -1031,7 +1031,7 @@ private fun SupportRequestScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !sending && subject.isNotBlank() && description.trim().length >= 10
-            ) { Text(if (sending) "Sending…" else "Create support request") }
+            ) { Text(if (sending) "Sending…" else copyFor(language, "Create support request")) }
         }
     }
 }
@@ -1065,12 +1065,12 @@ private fun NotificationsScreen(
     Column(modifier.fillMaxSize().padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
-            Text("Notifications", color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(copyFor(language, "Notifications"), color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         when {
             user == null -> {
                 Text("Sign in to view your notifications.", color = muted)
-                Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+                Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
             }
             loading -> CircularProgressIndicator(color = cyan)
             notices.isEmpty() -> EmptyState(Icons.Default.NotificationsNone, "You're all caught up", "New Univance updates will appear here.", foreground)
@@ -1133,16 +1133,16 @@ private fun HistoryScreen(
         }
     }
     Column(modifier.fillMaxSize().padding(22.dp)) {
-        Text("Your activity", color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(copyFor(language, "Your activity"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text("Travel requests and support history", color = muted, fontSize = 12.sp)
         Spacer(Modifier.height(16.dp))
         when {
             user == null -> {
                 Text("Sign in to view your request history.", color = muted)
-                Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+                Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
             }
             loading -> CircularProgressIndicator(color = cyan)
-            entries.isEmpty() -> EmptyState(Icons.Default.Inbox, "No activity yet", "Your travel requests and support tickets will appear here.", foreground)
+            entries.isEmpty() -> EmptyState(Icons.Default.Inbox, copyFor(language, "No activity yet"), "Your travel requests and support tickets will appear here.", foreground)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(entries) { item ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable(enabled = item.kind == "Support request") { onOpenSupport(item.id) }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
