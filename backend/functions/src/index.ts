@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
 import { getMessaging } from "firebase-admin/messaging";
 import { createHash } from "node:crypto";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
@@ -180,8 +181,36 @@ export const createSupportRequest = onCall(async (request) => {
   const ref = db.collection("supportTickets").doc();
   const reference = "SUP-" + ref.id.slice(0, 8).toUpperCase();
   await ref.set({ ownerUid: uid, reference, subject, category, status: "open", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-  await ref.collection("messages").add({ senderUid: uid, body: description, createdAt: FieldValue.serverTimestamp() });
-  return { ticketId: ref.id, reference, status: "open" };
+  const firstMessage = await ref.collection("messages").add({ senderUid: uid, body: description, attachments: [], createdAt: FieldValue.serverTimestamp() });
+  return { ticketId: ref.id, messageId: firstMessage.id, reference, status: "open" };
+});
+
+export const attachSupportFile = onCall(async (request) => {
+  const uid = requireAuth(request);
+  const ticketId = cleanText(request.data?.ticketId, 128);
+  const messageId = cleanText(request.data?.messageId, 128);
+  const storagePath = cleanText(request.data?.storagePath, 500);
+  const fileName = cleanText(request.data?.fileName, 180);
+  if (!ticketId || !messageId || !storagePath.startsWith("support/" + uid + "/")) {
+    throw new HttpsError("invalid-argument", "Invalid support attachment target.");
+  }
+  const ticketRef = db.collection("supportTickets").doc(ticketId);
+  const ticket = await ticketRef.get();
+  if (!ticket.exists || ticket.get("ownerUid") !== uid) throw new HttpsError("permission-denied", "You cannot attach files to this support request.");
+  const file = getStorage().bucket().file(storagePath);
+  const [exists] = await file.exists();
+  if (!exists) throw new HttpsError("not-found", "Uploaded file was not found.");
+  const [metadata] = await file.getMetadata();
+  const size = Number(metadata.size || 0);
+  const contentType = String(metadata.contentType || "");
+  if (size <= 0 || size >= 10 * 1024 * 1024 || !/^(image\\/.*|application\\/pdf)$/.test(contentType)) {
+    throw new HttpsError("invalid-argument", "Attachment must be an image or PDF under 10 MB.");
+  }
+  const messageRef = ticketRef.collection("messages").doc(messageId);
+  const message = await messageRef.get();
+  if (!message.exists || message.get("senderUid") !== uid) throw new HttpsError("permission-denied", "Attachment must belong to your own support message.");
+  await messageRef.update({ attachments: FieldValue.arrayUnion({ storagePath, fileName, contentType, size }) });
+  return { ok: true };
 });
 
 export const replyToSupportTicket = onCall(async (request) => {
