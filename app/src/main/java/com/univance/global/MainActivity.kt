@@ -1071,7 +1071,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
         Spacer(Modifier.height(18.dp))
         BasicTextField(query, onQuery, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(16.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (query.isEmpty()) Text(copyFor(language, "Search services and experiences"), color = muted); inner() })
         Spacer(Modifier.height(18.dp))
-        featureList.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) }.forEach { item ->
+        featureList.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) || copyFor(language, it.title).contains(query, true) || copyFor(language, it.subtitle).contains(query, true) }.forEach { item ->
             FeatureCard(item, cardColor, foreground, language) { onOpen(item.page) }
             Spacer(Modifier.height(10.dp))
         }
