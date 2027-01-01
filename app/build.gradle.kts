@@ -10,8 +10,6 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-}
-android {
     namespace = "com.univance.global"
     compileSdk = 35
     defaultConfig {
