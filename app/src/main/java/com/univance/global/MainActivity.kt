@@ -72,7 +72,7 @@ private data class Feature(val title: String, val subtitle: String, val icon: an
                 } else if(page=="Profile") {
                     Text("Your account",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
                     Spacer(Modifier.height(20.dp)); Text("Language",color=Color.White)
-                    listOf("English","اردو","中文","हिन्दी").forEach { lang -> Row(Modifier.fillMaxWidth().clickable{language=lang}.padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically){Text(lang,color=Color.White,Modifier.weight(1f)); if(language==lang) Icon(Icons.Default.Check,null,tint=Color(0xFF91AAFF))} }
+                    listOf("English","اردو","中文","हिन्दी").forEach { lang -> Row(Modifier.fillMaxWidth().clickable{language=lang}.padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically){Text(lang, modifier=Modifier.weight(1f), color=Color.White); if(language==lang) Icon(Icons.Default.Check,null,tint=Color(0xFF91AAFF))} }
                     Spacer(Modifier.height(20.dp)); Button(onClick={page="Upgrade Your Account"}){Text("Upgrade Your Account")}
                 } else {
                     Text(page,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
