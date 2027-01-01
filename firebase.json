@@ -4,7 +4,7 @@
   "functions": [{ "source": "backend/functions", "codebase": "univance", "runtime": "nodejs20" }],
   "hosting": {
     "public": "admin-panel",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "firebase-config.js"],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "headers": [
       { "source": "**/*.@(js|css)", "headers": [{ "key": "Cache-Control", "value": "public,max-age=300" }] }
     ]
