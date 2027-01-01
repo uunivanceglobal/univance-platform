@@ -256,9 +256,10 @@ private fun HomeScreen(
     modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color,
     search: String, onSearch: (String) -> Unit, onOpen: (String) -> Unit, onNotifications: () -> Unit
 ) {
+    val context = LocalContext.current
     var activeAnnouncement by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        if (FirebaseApp.getApps(LocalContext.current).isNotEmpty()) {
+        if (FirebaseApp.getApps(context).isNotEmpty()) {
             FirebaseFirestore.getInstance().collection("announcements").whereEqualTo("active", true).limit(1).get()
                 .addOnSuccessListener { result -> activeAnnouncement = result.documents.firstOrNull()?.getString("text") }
         }
