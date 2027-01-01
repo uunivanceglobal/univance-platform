@@ -7,7 +7,8 @@ const $=id=>document.getElementById(id); let app,auth,db,functions,currentUser=n
 const config=window.UNIVANCE_FIREBASE_CONFIG;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function callable(name,data){return httpsCallable(functions,name)(data)}\nfunction can(permission){return currentAdmin?.role==='super_admin'||(currentAdmin?.permissions||[]).includes('*')||(currentAdmin?.permissions||[]).includes(permission)}
+function callable(name,data){return httpsCallable(functions,name)(data)}
+function can(permission){return currentAdmin?.role==='super_admin'||(currentAdmin?.permissions||[]).includes('*')||(currentAdmin?.permissions||[]).includes(permission)}
 function setPage(name){if(name==='admins'||name==='audit'||name==='users'||name==='updates'){if(currentAdmin?.role!=='super_admin'){toast('Super Admin access required');return}}if(name==='tickets'&&!can('ticketing')){toast('Ticketing permission required');return}if(name==='support'&&!can('support')){toast('Support permission required');return}if((name==='content'||name==='announcements')&&!can('content')){toast('Content permission required');return}document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));loadPage(name)}
 async function docs(name, constraints=[]){const q=query(collection(db,name),...constraints);const s=await getDocs(q);return s.docs.map(d=>({id:d.id,...d.data()}))}
 function date(v){try{return v?.toDate?v.toDate().toLocaleString():v?new Date(v).toLocaleString():'—'}catch{return '—'}}
