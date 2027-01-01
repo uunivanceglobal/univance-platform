@@ -24,7 +24,7 @@ The project is under active implementation. Source checks are run through GitHub
 
 ## Admin Console
 
-The responsive Firebase-backed Admin Console lives in `admin-panel/`. It supports Google sign-in, active admin verification, scoped navigation, ticket status updates, support replies, managed content and image uploads, announcements, Super Admin user access and upgrade entitlement management, and audit-log viewing.
+The responsive Firebase-backed Admin Console lives in `admin-panel/`. It supports Google sign-in, active admin verification, scoped navigation, ticket status updates, support replies, managed content and image uploads, announcements, scoped broadcast notifications, Super Admin user access and upgrade entitlement management, and audit-log viewing.
 
 To configure the Firebase Web App:
 1. Register a Web App in the existing Firebase project `univance`.
