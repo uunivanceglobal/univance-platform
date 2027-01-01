@@ -17,6 +17,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.storage.FirebaseStorage
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
     private var upgradedAccount by mutableStateOf(false)
     private var updateInfo by mutableStateOf<UpdateInfo?>(null)
     private var analyticsEnabled by mutableStateOf(false)
+    private var profileListener: ListenerRegistration? = null
     private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             try {
@@ -105,8 +107,11 @@ class MainActivity : ComponentActivity() {
 
     private fun syncSignedInUser(user: FirebaseUser) {
         val profile = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+        profileListener?.remove()
+        profileListener = profile.addSnapshotListener { snapshot, _ ->
+            upgradedAccount = snapshot?.getBoolean("entitlements.upgraded") == true
+        }
         profile.get().addOnSuccessListener { snapshot ->
-            upgradedAccount = snapshot.getBoolean("entitlements.upgraded") == true
             if (!snapshot.exists()) {
                 profile.set(mapOf(
                     "displayName" to (user.displayName ?: ""),
@@ -155,7 +160,11 @@ class MainActivity : ComponentActivity() {
             }
             auth = FirebaseAuth.getInstance()
             signedInUser = auth?.currentUser
-            auth?.addAuthStateListener { state -> signedInUser = state.currentUser; state.currentUser?.let { syncSignedInUser(it) } }
+            auth?.addAuthStateListener { state ->
+                signedInUser = state.currentUser
+                if (state.currentUser != null) syncSignedInUser(state.currentUser!!)
+                else { profileListener?.remove(); profileListener = null; upgradedAccount = false }
+            }
         }
         setContent {
             UnivanceApp(
@@ -364,7 +373,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onOpen = openPage, onNotifications = { openPage("Notifications") }
                 )
                 "Profile" -> ProfileScreen(
-                    Modifier.padding(padding), language, darkMode, fontScale, foreground, cardColor, user, analyticsEnabled, onAnalyticsChange, onGoogleSignIn, onSignOut,
+                    Modifier.padding(padding), language, darkMode, fontScale, upgraded, foreground, cardColor, user, analyticsEnabled, onAnalyticsChange, onGoogleSignIn, onSignOut,
                     onLanguage = { language = it; prefs.edit().putString("language", it).apply(); if (user != null && FirebaseApp.getApps(context).isNotEmpty()) FirebaseFirestore.getInstance().collection("users").document(user.uid).update("language", it, "updatedAt", FieldValue.serverTimestamp()) },
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
                     onFontScale = { fontScale = it; prefs.edit().putFloat("font_scale", it).apply() },
@@ -742,7 +751,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
 }
 
 @Composable
-private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, fontScale: Float, foreground: Color, cardColor: Color, user: FirebaseUser?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFontScale: (Float) -> Unit, onOpen: (String) -> Unit) {
+private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, fontScale: Float, upgraded: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFontScale: (Float) -> Unit, onOpen: (String) -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text(copyFor(language, "Your profile"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
