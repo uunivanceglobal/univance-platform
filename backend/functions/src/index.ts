@@ -311,6 +311,35 @@ export const saveManagedContent = onCall(async (request) => {
   return { id: ref.id, ok: true };
 });
 
+export const seedBrandDirectory = onCall(async (request) => {
+  const uid = requireAuth(request);
+  await requireAdmin(uid, true);
+  const brands = [
+    ["Apple", "Technology", "apple.com"], ["Samsung", "Technology", "samsung.com"],
+    ["Sony", "Electronics", "sony.com"], ["LG", "Electronics", "lg.com"],
+    ["Bosch", "Home appliances", "bosch.com"], ["Nike", "Sportswear", "nike.com"],
+    ["Adidas", "Sportswear", "adidas.com"], ["Lenovo", "Computers", "lenovo.com"],
+    ["HP", "Computers", "hp.com"], ["Dell", "Computers", "dell.com"],
+    ["Xiaomi", "Technology", "mi.com"], ["Huawei", "Technology", "huawei.com"],
+    ["Microsoft", "Software and technology", "microsoft.com"], ["Google", "Technology", "google.com"]
+  ];
+  const existing = await db.collection("brands").get();
+  if (!existing.empty) return { ok: true, seeded: 0, reason: "Brand directory already contains entries." };
+  const batch = db.batch();
+  brands.forEach(([title, category, domain]) => {
+    const ref = db.collection("brands").doc();
+    batch.set(ref, {
+      title, category, enabled: true, status: "published", directoryOnly: true,
+      imageUrl: "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128",
+      description: "Brand directory entry only. Univance is not affiliated with or endorsed by " + title + ". Product availability is not implied.",
+      createdBy: uid, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+    });
+  });
+  await batch.commit();
+  await audit(uid, "seed_brand_directory", "brands", { count: brands.length });
+  return { ok: true, seeded: brands.length };
+});
+
 export const removeManagedContent = onCall(async (request) => {
   const uid = requireAuth(request);
   await requireAdmin(uid, false, "content");
