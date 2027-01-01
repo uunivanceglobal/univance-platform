@@ -574,27 +574,27 @@ private fun copyFor(language: String, key: String): String {
     }
     val dynamicLabels = when (language) {
         "اردو" -> mapOf(
-            "Daily activity" to "روزانہ سرگرمی", "Support request" to "سپورٹ درخواست", "You" to "آپ", "Back" to "واپس", "Send" to "بھیجیں", "Upgrade required" to "اپ گریڈ درکار", "Univance Support" to "Univance سپورٹ",
+            "Daily activity" to "روزانہ سرگرمی", "Support request" to "سپورٹ درخواست", "You" to "آپ", "Back" to "واپس", "Send" to "بھیجیں", "Upgrade required" to "اپ گریڈ درکار", "Version" to "ورژن", "Univance Support" to "Univance سپورٹ",
             "You're participating." to "آپ سرگرمی میں شامل ہو چکے ہیں۔", "You've already joined this activity." to "آپ پہلے ہی اس سرگرمی میں شامل ہیں۔",
             "You're all caught up" to "آپ کی تمام اطلاعات دیکھی جا چکی ہیں", "New Univance updates will appear here." to "Univance کی نئی اپ ڈیٹس یہاں دکھائی دیں گی۔"
         )
         "العربية" -> mapOf(
-            "Daily activity" to "نشاط يومي", "Support request" to "طلب دعم", "You" to "أنت", "Back" to "رجوع", "Send" to "إرسال", "Upgrade required" to "الترقية مطلوبة", "Univance Support" to "دعم Univance",
+            "Daily activity" to "نشاط يومي", "Support request" to "طلب دعم", "You" to "أنت", "Back" to "رجوع", "Send" to "إرسال", "Upgrade required" to "الترقية مطلوبة", "Version" to "الإصدار", "Univance Support" to "دعم Univance",
             "You're participating." to "أنت مشارك في النشاط.", "You've already joined this activity." to "لقد انضممت إلى هذا النشاط بالفعل.",
             "You're all caught up" to "لقد اطلعت على جميع الإشعارات", "New Univance updates will appear here." to "ستظهر تحديثات Univance الجديدة هنا."
         )
         "Español" -> mapOf(
-            "Daily activity" to "Actividad diaria", "Support request" to "Solicitud de soporte", "You" to "Tú", "Back" to "Volver", "Send" to "Enviar", "Upgrade required" to "Se requiere una mejora", "Univance Support" to "Soporte de Univance",
+            "Daily activity" to "Actividad diaria", "Support request" to "Solicitud de soporte", "You" to "Tú", "Back" to "Volver", "Send" to "Enviar", "Upgrade required" to "Se requiere una mejora", "Version" to "Versión", "Univance Support" to "Soporte de Univance",
             "You're participating." to "Ya estás participando.", "You've already joined this activity." to "Ya te has unido a esta actividad.",
             "You're all caught up" to "Estás al día", "New Univance updates will appear here." to "Las nuevas actualizaciones de Univance aparecerán aquí."
         )
         "中文" -> mapOf(
-            "Daily activity" to "每日活动", "Support request" to "支持请求", "You" to "你", "Back" to "返回", "Send" to "发送", "Upgrade required" to "需要升级", "Univance Support" to "Univance 支持",
+            "Daily activity" to "每日活动", "Support request" to "支持请求", "You" to "你", "Back" to "返回", "Send" to "发送", "Upgrade required" to "需要升级", "Version" to "版本", "Univance Support" to "Univance 支持",
             "You're participating." to "你已参与此活动。", "You've already joined this activity." to "你已经参加了此活动。",
             "You're all caught up" to "你已查看所有通知", "New Univance updates will appear here." to "Univance 的最新动态会显示在这里。"
         )
         "हिन्दी" -> mapOf(
-            "Daily activity" to "दैनिक गतिविधि", "Support request" to "सहायता अनुरोध", "You" to "आप", "Back" to "वापस", "Send" to "भेजें", "Upgrade required" to "अपग्रेड आवश्यक", "Univance Support" to "Univance सहायता",
+            "Daily activity" to "दैनिक गतिविधि", "Support request" to "सहायता अनुरोध", "You" to "आप", "Back" to "वापस", "Send" to "भेजें", "Upgrade required" to "अपग्रेड आवश्यक", "Version" to "संस्करण", "Univance Support" to "Univance सहायता",
             "You're participating." to "आप इस गतिविधि में भाग ले रहे हैं।", "You've already joined this activity." to "आप पहले ही इस गतिविधि में शामिल हो चुके हैं।",
             "You're all caught up" to "आपने सभी सूचनाएँ देख ली हैं", "New Univance updates will appear here." to "Univance के नए अपडेट यहाँ दिखाई देंगे।"
         )
@@ -733,7 +733,7 @@ private fun UnivanceApp(initialPage: String, user: FirebaseUser?, upgraded: Bool
             AlertDialog(
                 onDismissRequest = { if (!update.forceUpdate) onDismissUpdate() },
                 title = { Text(copyFor(language, "Univance update available")) },
-                text = { Text(update.message + "\n\nVersion: " + update.versionName) },
+                text = { Text(update.message + "\n\n" + copyFor(language, "Version") + ": " + update.versionName) },
                 confirmButton = {
                     TextButton(onClick = {
                         if (update.updateUrl.startsWith("https://")) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.updateUrl)))
