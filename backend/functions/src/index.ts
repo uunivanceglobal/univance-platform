@@ -6,28 +6,37 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 initializeApp();
 const db = getFirestore();
 const superAdminUid = defineString("UNIVANCE_SUPER_ADMIN_UID");
+type CallableRequest = { auth?: { uid: string; token: Record<string, unknown> } | null; data?: any };
 
-function requireAuth(request: { auth?: { uid: string; token: Record<string, unknown> } | null }): string {
+function requireAuth(request: CallableRequest): string {
   if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Please sign in first.");
   return request.auth.uid;
 }
-async function requireAdmin(uid: string, superOnly = false): Promise<void> {
+async function requireAdmin(uid: string, superOnly = false, permission?: string): Promise<void> {
   const snap = await db.collection("admins").doc(uid).get();
-  if (!snap.exists) throw new HttpsError("permission-denied", "Administrator access required.");
-  if (superOnly && snap.get("role") !== "super_admin") {
-    throw new HttpsError("permission-denied", "Super Admin access required.");
+  if (!snap.exists || snap.get("active") !== true) {
+    throw new HttpsError("permission-denied", "Active administrator access required.");
+  }
+  const role = snap.get("role");
+  const permissions = snap.get("permissions");
+  if (role === "super_admin") return;
+  if (superOnly) throw new HttpsError("permission-denied", "Super Admin access required.");
+  if (permission && (!Array.isArray(permissions) || (!permissions.includes("*") && !permissions.includes(permission)))) {
+    throw new HttpsError("permission-denied", "You do not have permission for this action.");
   }
 }
 function cleanText(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
   return value.trim().replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, max);
 }
+async function audit(actorUid: string, action: string, targetId: string, metadata: Record<string, unknown> = {}) {
+  await db.collection("auditLogs").add({ actorUid, action, targetId, metadata, createdAt: FieldValue.serverTimestamp() });
+}
 
 export const bootstrapSuperAdmin = onCall(async (request) => {
   const uid = requireAuth(request);
-  if (!superAdminUid.value() || uid !== superAdminUid.value()) {
-    throw new HttpsError("permission-denied", "This account is not authorized for initial setup.");
-  }
+  const configuredUid = superAdminUid.value();
+  if (!configuredUid || uid !== configuredUid) throw new HttpsError("permission-denied", "This account is not authorized for initial setup.");
   const ref = db.collection("admins").doc(uid);
   await db.runTransaction(async (tx) => {
     const existing = await tx.get(ref);
@@ -46,24 +55,29 @@ export const setAdmin = onCall(async (request) => {
   const targetUid = cleanText(request.data?.uid, 128);
   const role = request.data?.role;
   const permissions = Array.isArray(request.data?.permissions)
-    ? request.data.permissions.filter((p: unknown) => typeof p === "string").slice(0, 30)
+    ? request.data.permissions.filter((p: unknown) => typeof p === "string").map((p: string) => cleanText(p, 60)).filter(Boolean).slice(0, 30)
     : [];
-  if (!targetUid || targetUid === actorUid || !["admin", "support", "content", "ticketing"].includes(role)) {
-    throw new HttpsError("invalid-argument", "A valid target UID and restricted admin role are required.");
+  const active = request.data?.active !== false;
+  if (!targetUid || targetUid === actorUid || targetUid === superAdminUid.value()
+      || !["admin", "support", "content", "ticketing"].includes(role)) {
+    throw new HttpsError("invalid-argument", "A valid non-Super-Admin target UID and restricted role are required.");
   }
-  await db.collection("admins").doc(targetUid).set({
-    role, permissions, active: true, updatedAt: FieldValue.serverTimestamp(), updatedBy: actorUid
+  const ref = db.collection("admins").doc(targetUid);
+  await db.runTransaction(async (tx) => {
+    const existing = await tx.get(ref);
+    if (existing.exists && existing.get("role") === "super_admin") {
+      throw new HttpsError("permission-denied", "The Super Admin account is protected.");
+    }
+    tx.set(ref, { role, permissions, active, updatedAt: FieldValue.serverTimestamp(), updatedBy: actorUid }, { merge: true });
+    tx.set(db.collection("auditLogs").doc(), { actorUid, action: "set_admin", targetUid, role, permissions, active, createdAt: FieldValue.serverTimestamp() });
   });
-  await db.collection("auditLogs").add({ actorUid, action: "set_admin", targetUid, role, permissions, createdAt: FieldValue.serverTimestamp() });
   return { ok: true };
 });
 
 export const submitTicketRequest = onCall(async (request) => {
   const uid = requireAuth(request);
   const user = await db.collection("users").doc(uid).get();
-  if (user.get("entitlements.upgraded") !== true) {
-    throw new HttpsError("failed-precondition", "Ticket requests require an upgraded account.");
-  }
+  if (user.get("entitlements.upgraded") !== true) throw new HttpsError("failed-precondition", "Ticket requests require an upgraded account.");
   const departureCity = cleanText(request.data?.departureCity, 100);
   const destinationCity = cleanText(request.data?.destinationCity, 100);
   const travelDate = cleanText(request.data?.travelDate, 20);
@@ -77,13 +91,11 @@ export const submitTicketRequest = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "Please provide valid travel request details.");
   }
   const ref = db.collection("tickets").doc();
-  await ref.set({
-    ownerUid: uid, reference: "UNI-" + ref.id.slice(0, 8).toUpperCase(),
-    departureCity, destinationCity, travelDate, passengers, pickupRequired,
-    ...(pickupRequired ? { pickupAddress } : {}), contact, notes,
-    status: "submitted", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
-  });
-  return { ticketId: ref.id, reference: "UNI-" + ref.id.slice(0, 8).toUpperCase(), status: "submitted" };
+  const reference = "UNI-" + ref.id.slice(0, 8).toUpperCase();
+  await ref.set({ ownerUid: uid, reference, departureCity, destinationCity, travelDate, passengers, pickupRequired,
+    ...(pickupRequired ? { pickupAddress } : {}), contact, notes, status: "submitted",
+    createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  return { ticketId: ref.id, reference, status: "submitted" };
 });
 
 export const createSupportRequest = onCall(async (request) => {
@@ -91,28 +103,37 @@ export const createSupportRequest = onCall(async (request) => {
   const subject = cleanText(request.data?.subject, 140);
   const category = cleanText(request.data?.category, 60);
   const description = cleanText(request.data?.description, 4000);
-  if (!subject || !category || description.length < 10) {
-    throw new HttpsError("invalid-argument", "Subject, category and a detailed description are required.");
-  }
+  if (!subject || !category || description.length < 10) throw new HttpsError("invalid-argument", "Subject, category and a detailed description are required.");
   const ref = db.collection("supportTickets").doc();
-  await ref.set({
-    ownerUid: uid, reference: "SUP-" + ref.id.slice(0, 8).toUpperCase(),
-    subject, category, status: "open", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
-  });
-  await ref.collection("messages").add({
-    senderUid: uid, body: description, createdAt: FieldValue.serverTimestamp()
-  });
-  return { ticketId: ref.id, reference: "SUP-" + ref.id.slice(0, 8).toUpperCase(), status: "open" };
+  const reference = "SUP-" + ref.id.slice(0, 8).toUpperCase();
+  await ref.set({ ownerUid: uid, reference, subject, category, status: "open", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  await ref.collection("messages").add({ senderUid: uid, body: description, createdAt: FieldValue.serverTimestamp() });
+  return { ticketId: ref.id, reference, status: "open" };
+});
+
+export const replyToSupportTicket = onCall(async (request) => {
+  const uid = requireAuth(request);
+  const ticketId = cleanText(request.data?.ticketId, 128);
+  const body = cleanText(request.data?.body, 4000);
+  if (!ticketId || body.length < 1) throw new HttpsError("invalid-argument", "Ticket and reply are required.");
+  const ref = db.collection("supportTickets").doc(ticketId);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "Support ticket not found.");
+  const isOwner = snap.get("ownerUid") === uid;
+  if (!isOwner) await requireAdmin(uid, false, "support");
+  if (snap.get("status") === "closed" && !isOwner) throw new HttpsError("failed-precondition", "This support ticket is closed.");
+  await ref.collection("messages").add({ senderUid: uid, body, createdAt: FieldValue.serverTimestamp() });
+  await ref.update({ updatedAt: FieldValue.serverTimestamp() });
+  if (!isOwner) await audit(uid, "support_reply", ticketId);
+  return { ok: true };
 });
 
 export const setTicketStatus = onCall(async (request) => {
   const uid = requireAuth(request);
-  await requireAdmin(uid);
+  await requireAdmin(uid, false, "ticketing");
   const ticketId = cleanText(request.data?.ticketId, 128);
   const status = request.data?.status;
-  if (!ticketId || !["under_review", "approved", "rejected", "completed"].includes(status)) {
-    throw new HttpsError("invalid-argument", "Invalid ticket or status.");
-  }
+  if (!ticketId || !["under_review", "approved", "rejected", "completed"].includes(status)) throw new HttpsError("invalid-argument", "Invalid ticket or status.");
   const ref = db.collection("tickets").doc(ticketId);
   await db.runTransaction(async (tx) => {
     const ticket = await tx.get(ref);
@@ -126,7 +147,7 @@ export const setTicketStatus = onCall(async (request) => {
 
 export const publishAnnouncement = onCall(async (request) => {
   const uid = requireAuth(request);
-  await requireAdmin(uid);
+  await requireAdmin(uid, false, "content");
   const text = cleanText(request.data?.text, 220);
   if (!text) throw new HttpsError("invalid-argument", "Announcement text is required.");
   await db.runTransaction(async (tx) => {
@@ -136,5 +157,39 @@ export const publishAnnouncement = onCall(async (request) => {
     tx.set(next, { text, active: true, createdBy: uid, createdAt: FieldValue.serverTimestamp() });
     tx.set(db.collection("auditLogs").doc(), { actorUid: uid, action: "publish_announcement", targetId: next.id, createdAt: FieldValue.serverTimestamp() });
   });
+  return { ok: true };
+});
+
+const managedCollections = ["brands", "catalog", "promotions", "activities", "liveDestinations"] as const;
+export const saveManagedContent = onCall(async (request) => {
+  const uid = requireAuth(request);
+  await requireAdmin(uid, false, "content");
+  const collectionName = cleanText(request.data?.collection, 40);
+  if (!managedCollections.includes(collectionName as typeof managedCollections[number])) throw new HttpsError("invalid-argument", "Unsupported content collection.");
+  const data = request.data?.item;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpsError("invalid-argument", "Content item is required.");
+  const allowed = ["title", "description", "imageUrl", "status", "enabled", "brand", "category", "destinationUrl", "startsAt", "endsAt", "sortOrder"];
+  const item: Record<string, unknown> = {};
+  for (const key of allowed) {
+    const value = data[key];
+    if (typeof value === "string") item[key] = cleanText(value, key === "description" ? 1200 : 500);
+    else if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) item[key] = value;
+  }
+  if (!cleanText(item.title, 120)) throw new HttpsError("invalid-argument", "A title is required.");
+  const itemId = cleanText(request.data?.itemId, 128);
+  const ref = itemId ? db.collection(collectionName).doc(itemId) : db.collection(collectionName).doc();
+  await ref.set({ ...item, updatedBy: uid, updatedAt: FieldValue.serverTimestamp(), ...(itemId ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
+  await audit(uid, "save_managed_content", ref.id, { collection: collectionName, status: item.status });
+  return { id: ref.id, ok: true };
+});
+
+export const removeManagedContent = onCall(async (request) => {
+  const uid = requireAuth(request);
+  await requireAdmin(uid, false, "content");
+  const collectionName = cleanText(request.data?.collection, 40);
+  const itemId = cleanText(request.data?.itemId, 128);
+  if (!managedCollections.includes(collectionName as typeof managedCollections[number]) || !itemId) throw new HttpsError("invalid-argument", "Unsupported content target.");
+  await db.collection(collectionName).doc(itemId).delete();
+  await audit(uid, "remove_managed_content", itemId, { collection: collectionName });
   return { ok: true };
 });
