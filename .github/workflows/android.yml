@@ -12,6 +12,9 @@ on:
         default: false
 permissions:
   contents: read
+concurrency:
+  group: univance-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   backend-check:
     runs-on: ubuntu-latest
