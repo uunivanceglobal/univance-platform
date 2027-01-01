@@ -910,7 +910,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
             Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(12.dp)); Text("Unlock more Univance experiences", color = foreground, modifier = Modifier.weight(1f)); Icon(Icons.Default.ChevronRight, null, tint = muted)
         }
         Spacer(Modifier.height(18.dp))
-        if (user != null && upgraded) {
+        if (user != null) {
             Text(copyFor(language, "Additional profile details"), color = foreground, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             FormField(copyFor(language, "Country"), country, { country = it }, cardColor, foreground)
@@ -924,7 +924,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
                     .addOnFailureListener { error -> savingProfile = false; Toast.makeText(context, error.localizedMessage ?: "Could not update profile", Toast.LENGTH_LONG).show() }
             }, modifier = Modifier.fillMaxWidth(), enabled = !savingProfile) { Text(if (savingProfile) "Saving…" else "Save profile details") }
         } else {
-            Text("Additional profile details become available after account upgrade.", color = muted, fontSize = 11.sp)
+            Text("Sign in to add optional profile details.", color = muted, fontSize = 11.sp)
         }
         Spacer(Modifier.height(18.dp))
         Text(copyFor(language, "Language"), color = foreground, fontWeight = FontWeight.Bold)
