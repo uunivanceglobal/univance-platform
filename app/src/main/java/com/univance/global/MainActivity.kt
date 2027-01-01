@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     private var auth: FirebaseAuth? = null
+    private var startPage by mutableStateOf("Home")
     private var signedInUser by mutableStateOf<FirebaseUser?>(null)
     private var upgradedAccount by mutableStateOf(false)
     private var updateInfo by mutableStateOf<UpdateInfo?>(null)
@@ -112,6 +113,12 @@ class MainActivity : ComponentActivity() {
                 Toast.makeText(this, "Google sign-in cancelled or unavailable", Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra("open_notifications", false)) startPage = "Notifications"
     }
 
     private fun syncSignedInUser(user: FirebaseUser) {
@@ -152,6 +159,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent?.getBooleanExtra("open_notifications", false) == true) startPage = "Notifications"
         if (FirebaseApp.initializeApp(this) != null) {
             analyticsEnabled = getSharedPreferences("univance_prefs", 0).getBoolean("analytics_enabled", false)
             FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsEnabled)
@@ -177,6 +185,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             UnivanceApp(
+                initialPage = startPage,
                 user = signedInUser,
                 onGoogleSignIn = { startGoogleSignIn() },
                 upgraded = upgradedAccount,
@@ -377,10 +386,10 @@ private fun copyFor(language: String, key: String): String {
 }
 
 @Composable
-private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: UpdateInfo?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onDismissUpdate: () -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun UnivanceApp(initialPage: String, user: FirebaseUser?, upgraded: Boolean, updateInfo: UpdateInfo?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onDismissUpdate: () -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("univance_prefs", 0) }
-    var page by remember { mutableStateOf("Home") }
+    var page by remember(initialPage) { mutableStateOf(initialPage) }
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
     var fontScale by remember { mutableStateOf(prefs.getFloat("font_scale", 1f)) }
@@ -401,7 +410,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
         }
     }
     LaunchedEffect(user?.uid) {
-        if (user != null) openPage("Home")
+        if (user != null && initialPage == "Home") openPage("Home")
     }
     BackHandler(enabled = page != "Home") {
         when (page) {
