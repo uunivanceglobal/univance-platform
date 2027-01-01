@@ -96,3 +96,13 @@ test("support attachments are limited to owners and support-scoped admins", asyn
   await assertFails(getBytes(storageRef(ticketStorage, "support/user1/attachment.png")));
   await assertFails(uploadString(storageRef(ownerStorage, "support/user1/file.txt"), "plain text"));
 });
+
+test("managed content images can only be uploaded by content-scoped admins", async () => {
+  const contentStorage = env.authenticatedContext("contentAdmin").storage();
+  const supportStorage = env.authenticatedContext("supportAdmin").storage();
+  const userStorage = env.authenticatedContext("user1").storage();
+  const image = "managed-content/contentAdmin/brand.png";
+  await assertSucceeds(uploadString(storageRef(contentStorage, image), "aGVsbG8=", "base64", { contentType: "image/png" }));
+  await assertFails(uploadString(storageRef(supportStorage, "managed-content/supportAdmin/brand.png"), "aGVsbG8=", "base64", { contentType: "image/png" }));
+  await assertFails(uploadString(storageRef(userStorage, "managed-content/user1/brand.png"), "aGVsbG8=", "base64", { contentType: "image/png" }));
+});
