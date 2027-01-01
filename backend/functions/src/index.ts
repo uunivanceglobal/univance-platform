@@ -295,7 +295,7 @@ export const saveManagedContent = onCall(async (request) => {
   if (!managedCollections.includes(collectionName as typeof managedCollections[number])) throw new HttpsError("invalid-argument", "Unsupported content collection.");
   const data = request.data?.item;
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpsError("invalid-argument", "Content item is required.");
-  const allowed = ["title", "description", "imageUrl", "status", "enabled", "brand", "category", "destinationUrl", "startsAt", "endsAt", "sortOrder"];
+  const allowed = ["title", "description", "imageUrl", "status", "enabled", "brand", "category", "destinationUrl", "startsAt", "endsAt", "sortOrder", "price", "currency", "availability", "sku"];
   const item: Record<string, unknown> = {};
   for (const key of allowed) {
     const value = data[key];
