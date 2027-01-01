@@ -116,7 +116,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun applyDeepLink(intent: Intent?) {
-        if (intent?.getBooleanExtra("open_notifications", false) == true) { startPage = "Notifications"; return }
+        if (intent?.getBooleanExtra("open_notifications", false) == true || intent?.action == "OPEN_NOTIFICATIONS") { startPage = "Notifications"; return }
         val requested = intent?.data?.getQueryParameter("page") ?: return
         val allowed = setOf("Home", "Search", "Activity", "Profile", "Notifications", "Help & Support", "Book Your Tickets", "Marketplace", "Daily Activities", "Promotions", "Discover Your World", "Live Streaming", "Upgrade Your Account")
         if (requested in allowed) startPage = requested
