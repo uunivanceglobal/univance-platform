@@ -42,6 +42,15 @@ A stable signing key is required for an installable release that can receive fut
 
 The Google OAuth Web Client ID used by Android is configured in the app. Register the final debug/release SHA-1 and SHA-256 signing fingerprints in Firebase Authentication before testing sign-in on device.
 
+To create a release keystore locally (keep it backed up securely and never commit it), run:
+
+```bash
+keytool -genkeypair -v -keystore univance-release.keystore -alias univance -keyalg RSA -keysize 4096 -validity 10000
+base64 -w 0 univance-release.keystore
+```
+
+Store the base64 output and keystore passwords only in the four protected `ANDROID_KEYSTORE_*` GitHub Actions secrets. Keep the original keystore file in a secure backup; the same signing key is needed for future in-place app updates.
+
 ## Backend and deployment
 
 Cloud Functions source: `backend/functions/src/index.ts`.
