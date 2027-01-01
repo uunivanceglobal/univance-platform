@@ -313,6 +313,10 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
             FirebaseAnalytics.getInstance(context).logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, Bundle().apply {
                 putString(FirebaseAnalytics.Param.SCREEN_NAME, target)
             })
+            if (user != null) {
+                val metricName = "screen_" + target.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+                FirebaseFunctions.getInstance().getHttpsCallable("recordUsageMetric").call(mapOf("eventName" to metricName))
+            }
         }
     }
     val background = if (darkMode) midnight else Color(0xFFF3F6FC)
