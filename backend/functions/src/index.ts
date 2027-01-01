@@ -84,10 +84,20 @@ export const recordUsageMetric = onCall(async (request) => {
   if (!/^[a-z0-9_]{1,50}$/.test(eventName)) throw new HttpsError("invalid-argument", "Invalid analytics event.");
   const day = new Date().toISOString().slice(0, 10);
   const ref = db.collection("analyticsDaily").doc(day);
+  const activeUserRef = ref.collection("activeUsers").doc(uid);
   await db.runTransaction(async (tx) => {
-    const existing = await tx.get(ref);
-    if (existing.exists) tx.update(ref, { ["counts." + eventName]: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });
-    else tx.set(ref, { date: day, counts: { [eventName]: 1 }, updatedAt: FieldValue.serverTimestamp() });
+    const [existing, activeUser] = await Promise.all([tx.get(ref), tx.get(activeUserRef)]);
+    if (existing.exists) {
+      const update: Record<string, unknown> = {
+        ["counts." + eventName]: FieldValue.increment(1),
+        updatedAt: FieldValue.serverTimestamp()
+      };
+      if (!activeUser.exists) update.activeUsers = FieldValue.increment(1);
+      tx.update(ref, update);
+    } else {
+      tx.set(ref, { date: day, counts: { [eventName]: 1 }, activeUsers: 1, updatedAt: FieldValue.serverTimestamp() });
+    }
+    if (!activeUser.exists) tx.set(activeUserRef, { createdAt: FieldValue.serverTimestamp() });
   });
   return { ok: true };
 });
