@@ -145,6 +145,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4103)
+        }
+    }
+
     private fun startGoogleSignIn() {
         if (auth == null) {
             Toast.makeText(this, "Firebase setup is required before Google sign-in can be used.", Toast.LENGTH_LONG).show()
@@ -179,7 +186,7 @@ class MainActivity : ComponentActivity() {
             signedInUser = auth?.currentUser
             auth?.addAuthStateListener { state ->
                 signedInUser = state.currentUser
-                if (state.currentUser != null) syncSignedInUser(state.currentUser!!)
+                if (state.currentUser != null) { syncSignedInUser(state.currentUser!!); ensureNotificationPermission() }
                 else { profileListener?.remove(); profileListener = null; upgradedAccount = false }
             }
         }
