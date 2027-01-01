@@ -49,13 +49,19 @@ keytool -genkeypair -v -keystore univance-release.keystore -alias univance -keya
 base64 -w 0 univance-release.keystore
 ```
 
+On Windows PowerShell, use:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('univance-release.keystore'))
+```
+
 Store the base64 output and keystore passwords only in the four protected `ANDROID_KEYSTORE_*` GitHub Actions secrets. Keep the original keystore file in a secure backup; the same signing key is needed for future in-place app updates.
 
 ## Backend and deployment
 
 Cloud Functions source: `backend/functions/src/index.ts`.
 
-Before deployment, create a local `backend/functions/.env.univance` file containing the verified owner's Firebase Auth UID:
+Cloud Functions deployment requires the Firebase project to be on the Blaze (pay-as-you-go) plan with billing enabled. Review Firebase and Google Cloud usage costs before deploying. Before deployment, create a local `backend/functions/.env.univance` file containing the verified owner's Firebase Auth UID:
 
 ```dotenv
 UNIVANCE_SUPER_ADMIN_UID=YOUR_VERIFIED_FIREBASE_AUTH_UID
