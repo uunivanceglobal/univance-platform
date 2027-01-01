@@ -237,7 +237,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                     onOpen = { page = it }
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, { page = it })
-                "Activity" -> SimpleScreen(Modifier.padding(padding), page, language, foreground, cardColor)
+                "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor)
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
@@ -668,6 +668,68 @@ private fun NotificationsScreen(
                             Text(notice.body, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
                         }
                         if (!notice.read) Box(Modifier.size(7.dp).clip(CircleShape).background(cyan))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class ActivityEntry(val id: String, val kind: String, val reference: String, val summary: String, val status: String)
+
+@Composable
+private fun HistoryScreen(
+    modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
+    foreground: Color, cardColor: Color
+) {
+    val entries = remember { mutableStateListOf<ActivityEntry>() }
+    var loading by remember { mutableStateOf(false) }
+    LaunchedEffect(user?.uid) {
+        entries.clear()
+        if (user != null) {
+            loading = true
+            val db = FirebaseFirestore.getInstance()
+            var completed = 0
+            fun finish() { completed++; if (completed == 2) loading = false }
+            db.collection("tickets").whereEqualTo("ownerUid", user.uid)
+                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(30).get()
+                .addOnSuccessListener { result ->
+                    result.documents.forEach { d ->
+                        entries.add(ActivityEntry(d.id, "Travel request", d.getString("reference") ?: d.id.take(8), (d.getString("departureCity") ?: "") + " → " + (d.getString("destinationCity") ?: ""), d.getString("status") ?: "submitted"))
+                    }
+                    finish()
+                }.addOnFailureListener { finish() }
+            db.collection("supportTickets").whereEqualTo("ownerUid", user.uid)
+                .orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(30).get()
+                .addOnSuccessListener { result ->
+                    result.documents.forEach { d ->
+                        entries.add(ActivityEntry(d.id, "Support request", d.getString("reference") ?: d.id.take(8), d.getString("subject") ?: "Support", d.getString("status") ?: "open"))
+                    }
+                    finish()
+                }.addOnFailureListener { finish() }
+        }
+    }
+    Column(modifier.fillMaxSize().padding(22.dp)) {
+        Text("Your activity", color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("Travel requests and support history", color = muted, fontSize = 12.sp)
+        Spacer(Modifier.height(16.dp))
+        when {
+            user == null -> {
+                Text("Sign in to view your request history.", color = muted)
+                Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+            }
+            loading -> CircularProgressIndicator(color = cyan)
+            entries.isEmpty() -> Text("Your requests and support tickets will appear here.", color = muted, fontSize = 13.sp)
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(entries) { item ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (item.kind == "Travel request") Icons.Default.ConfirmationNumber else Icons.Default.SupportAgent, null, tint = cyan)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(item.kind + " · " + item.reference, color = foreground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(item.summary, color = muted, fontSize = 11.sp)
+                        }
+                        Text(item.status.replace("_", " "), color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
