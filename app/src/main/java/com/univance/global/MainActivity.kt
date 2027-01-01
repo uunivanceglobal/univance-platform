@@ -21,6 +21,7 @@ import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
+import java.time.Instant
 import androidx.activity.compose.rememberLauncherForActivityResult
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -550,7 +551,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
             val query = if (source == "brands") FirebaseFirestore.getInstance().collection(source).whereEqualTo("enabled", true)
                 else FirebaseFirestore.getInstance().collection(source).whereEqualTo("status", "published")
             query.limit(30).get().addOnSuccessListener { result ->
-                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "") }
+                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: "") }.filter { page != "Promotions" || it.isCurrentlyAvailable() }
                 loadingListings = false
             }.addOnFailureListener { loadingListings = false }
         }
@@ -708,7 +709,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
                 val q = if (name == "brands") ref.whereEqualTo("enabled", true) else ref.whereEqualTo("status", "published")
                 q.limit(40).get().addOnSuccessListener { result ->
                     result.documents.forEach { d ->
-                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: ""))
+                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: ""))
                     }
                 }
             }
@@ -724,7 +725,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
             FeatureCard(item, cardColor, foreground) { onOpen(item.page) }
             Spacer(Modifier.height(10.dp))
         }
-        remoteItems.filter { query.isBlank() || it.title.contains(query, true) || it.description.contains(query, true) }.forEach { item ->
+        remoteItems.filter { it.isCurrentlyAvailable() && (query.isBlank() || it.title.contains(query, true) || it.description.contains(query, true)) }.forEach { item ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (item.imageUrl.startsWith("https://")) AsyncImage(model = item.imageUrl, contentDescription = item.title, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
                 else Icon(Icons.Default.Public, null, tint = cyan, modifier = Modifier.size(48.dp))
@@ -1013,7 +1014,13 @@ private fun HistoryScreen(
     }
 }
 
-private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String, val price: String = "", val currency: String = "", val availability: String = "")
+private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String, val price: String = "", val currency: String = "", val availability: String = "", val startsAt: String = "", val endsAt: String = "")
+private fun PublishedItem.isCurrentlyAvailable(): Boolean {
+    val now = System.currentTimeMillis()
+    val start = startsAt.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: Long.MIN_VALUE
+    val end = endsAt.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: Long.MAX_VALUE
+    return now >= start && now <= end
+}
 
 private data class UpdateInfo(val versionName: String, val message: String, val updateUrl: String, val forceUpdate: Boolean)
 
@@ -1102,7 +1109,7 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: 
                 db.collection("catalog").whereEqualTo("brand", resolvedBrandName).whereEqualTo("status", "published").limit(50).get()
                     .addOnSuccessListener { result ->
                         products.clear()
-                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "")) }
+                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: "")) }
                         loading = false
                     }.addOnFailureListener { loading = false }
             }.addOnFailureListener { loading = false }
