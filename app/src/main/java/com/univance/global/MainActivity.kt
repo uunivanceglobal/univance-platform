@@ -31,6 +31,12 @@ import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -368,7 +374,15 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                 }
             }
         ) { padding ->
-            when (page) {
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = {
+                    (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
+                        (fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 18 })
+                },
+                label = "univance-page-transition"
+            ) { targetPage ->
+            when (targetPage) {
                 "Home" -> HomeScreen(
                     modifier = Modifier.padding(padding), language = language, darkMode = darkMode,
                     foreground = foreground, cardColor = cardColor, search = search,
@@ -389,7 +403,8 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
                 "Brand Details" -> BrandDetailsScreen(Modifier.padding(padding), selectedBrandId, foreground, cardColor, { page = "Marketplace" })
-                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { id -> selectedBrandId = id; page = "Brand Details" }, { page = "Home" }, { page = "Ticket Request" })
+                else -> FeatureScreen(Modifier.padding(padding), targetPage, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { id -> selectedBrandId = id; page = "Brand Details" }, { page = "Home" }, { page = "Ticket Request" })
+            }
             }
         }
         }
