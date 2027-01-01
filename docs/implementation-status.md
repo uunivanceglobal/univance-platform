@@ -6,14 +6,14 @@ This document is updated as repository work is completed. A checked item means s
 - Android Kotlin + Jetpack Compose application foundation.
 - Premium dark-first global dashboard with a custom animated globe/network hero, feature cards, active announcement ticker, global content search, bottom navigation and light/dark preference.
 - Accessibility foundations: user-adjustable text scaling, larger touch controls, screen-reader labels on key controls and animated empty states.
-- Persisted language preference with starter translations for English, Urdu, Arabic, Spanish, Chinese and Hindi, including RTL layout for Urdu and Arabic; translation coverage is still being expanded.
-- Feature destinations for authorized watch-only streaming links, upgraded-account travel requests, global opportunities, per-brand marketplace detail/catalogue pages, daily activity participation, promotions, support and profile.
+- Persisted language preference with expanded translations for English, Urdu, Arabic, Spanish, Chinese and Hindi, including RTL layout for Urdu and Arabic; full screen-by-screen localization still needs completion.
+- Feature destinations for authorized watch-only streaming links, upgraded-account travel requests, upgraded-only global opportunities, per-brand marketplace detail/catalogue pages, daily activity participation and history, promotions, support and profile.
 - Explicit non-misleading states for services that have no licensed provider, configured catalog, reward policy or operational availability.
-- Backend callable functions for secure Super Admin bootstrap, admin assignment, user upgrade/account controls, travel enquiry creation/status, support ticket creation/replies/attachments, activity participation, announcements, app update policy, managed content and FCM device registration/push delivery.
+- Backend callable functions for secure Super Admin bootstrap, admin assignment, user upgrade/account controls, validated travel enquiry creation/status, support ticket creation/replies/attachments, activity participation, announcements, app update policy, managed content and FCM device registration/push delivery.
 - Admin backend checks active status and scoped permissions; protected Super Admin target cannot be changed through admin assignment.
 - Firestore rules deny direct client writes to privileged collections and protect entitlement fields.
-- Storage rules limit support uploads by owner, file type and size, and permit active administrators to read support attachments.
-- Responsive Firebase-backed Admin Console with Google authentication, first-owner bootstrap, role verification, ticket/support conversation and attachment views, content/brand management, announcements, user upgrade/account management, app update policy and audit views.
+- Storage rules limit support uploads by owner, file type and size, permit scoped content administrators to upload managed images, and protect support attachments.
+- Responsive Firebase-backed Admin Console with Google authentication, first-owner bootstrap, role verification, permission-aware navigation, ticket/support conversation and attachment views, managed image uploads, content/brand management, announcements, user upgrade/account management, app update policy and audit views.
 - Firebase Hosting configuration for the Admin Console and a local-only web Firebase config template.
 - Firestore composite indexes for admin and user notification/request-history query paths.
 - Opt-in anonymous analytics setting; collection is disabled by default and can be enabled or disabled in Profile.
@@ -21,16 +21,13 @@ This document is updated as repository work is completed. A checked item means s
 - CI now compiles Android Kotlin, type-checks backend, syntax-checks the Admin Console and runs Firestore/Storage emulator security tests without generating an APK. Final signed release APK build is a separate manual workflow input requiring explicit owner approval.
 
 ## Still being implemented / verified
-- Native Google Sign-In and Firebase Auth session flow in Android.
-- More complete repository/state architecture and real-time data refresh for user profile, content, notifications, history and support.
-- Working ticket request UI submission, eligibility checks and status tracking.
-- FCM token registration and push notification dispatch.
-- Complete localization across every screen and RTL verification.
-- Admin Console permission-aware navigation and end-to-end workflows.
-- Support attachment preview/retrieval for users and further end-to-end attachment testing.
-- User management, audit metadata review and operational settings.
-- App update notice flow, analytics/technical monitoring with privacy controls.
-- Unit, rules-emulator, integration, UI, accessibility, offline and device-size tests.
+- Live-device verification of Google Sign-In, Firebase Auth, FCM delivery and account session behaviour after Firebase configuration is installed.
+- Full screen-by-screen localization and RTL review for all supported languages.
+- End-to-end Admin Console verification against the deployed Firebase project, including role scopes, content image upload and all privileged workflows.
+- User-side support attachment preview/open testing across real Android devices and networks.
+- Operational settings expansion and review of audit metadata and admin management workflows.
+- App update, opt-in analytics and crash diagnostics verification on a real install.
+- Device-size, accessibility, offline/slow-network and full UI regression tests.
 - Deployment and live Firebase integration verification.
 
 ## External configuration / real-world dependencies
