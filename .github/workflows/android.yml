@@ -62,7 +62,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Compile Android Kotlin without packaging an APK
-        run: gradle :app:compileDebugKotlin
+        run: gradle :app:compileDebugKotlin :app:compileReleaseKotlin
   final-apk:
     if: github.event_name == 'workflow_dispatch' && inputs.build_final_apk == true
     needs: [backend-check, android-source-check, admin-console-check, firestore-rules-check]
