@@ -1,37 +1,70 @@
 # Univance
 
-Android-first global services platform with Firebase backend foundations and a planned responsive web admin console.
+Android-first global platform with a Jetpack Compose app, Firebase backend and responsive web Admin Console.
 
-## Current status
+## Development branch
 
-The initial repository contained only this README. The current implementation adds an Android Compose dashboard foundation, initial Firebase rules, and an Android CI workflow. This is **not yet a complete production release**. Google authentication, server-side privileged workflows, admin UI, Cloud Functions, push notifications, ticket submission and end-to-end tests remain outstanding and must not be represented as working.
+- Repository: `uunivanceglobal/univance-platform`
+- Working branch: `univance/v1-build`
+- Android package: `com.univance.global`
+- Firebase project: `univance`
+- JDK 17, Android SDK 35 and Gradle 8.9
 
-## Android
+The project is under active implementation. Source checks are run through GitHub Actions. Routine commits do **not** build or publish APKs. The final APK workflow is manual and requires the owner to set the explicit approval input.
 
-- Package: `com.univance.global`
-- Kotlin + Jetpack Compose + Material 3
-- JDK 17 and Android SDK platform 35 required
-- Build: `gradle assembleDebug`
-- APK output: `app/build/outputs/apk/debug/app-debug.apk`
+## Current Android capabilities in source
 
-A GitHub Actions workflow builds and uploads the debug APK when it succeeds.
+- Premium global dashboard with animated globe/network artwork, service cards, bottom navigation and dark/light preference.
+- Google Sign-In and Firebase Authentication session wiring (requires local Firebase Android configuration).
+- User profile creation and language preference persistence.
+- Admin-published content discovery for live destinations, brands, promotions, daily activities and global opportunities.
+- Request-based intercity travel form for accounts with server-granted upgraded entitlement.
+- Support request creation, request history, notification history and FCM message receiver.
+- English, Urdu, Arabic, Spanish, Chinese and Hindi translation dictionary foundation; RTL direction for Urdu and Arabic.
 
-## Firebase setup
+## Admin Console
 
-Firebase project: `univance`. Keep `google-services.json` out of Git. Add it locally at `app/google-services.json` and configure the Google Services Gradle plugin before enabling Firebase SDK integrations. For CI, add repository secret `GOOGLE_SERVICES_JSON` containing the complete JSON. Register debug and release SHA-1/SHA-256 fingerprints in Firebase before Google Sign-In can work.
+The responsive Firebase-backed Admin Console lives in `admin-panel/`. It supports Google sign-in, active admin verification, scoped navigation, ticket status updates, support replies, managed content, announcements, Super Admin user access and upgrade entitlement management, and audit-log viewing.
 
-Deploy rules with Firebase CLI only after reviewing them against the final data model:
-`firebase deploy --only firestore:rules,storage`.
+To configure the Firebase Web App:
+1. Register a Web App in the existing Firebase project `univance`.
+2. Copy `admin-panel/firebase-config.example.js` to `admin-panel/firebase-config.js`.
+3. Fill the public Firebase Web App configuration values from Firebase Console. The local file is git-ignored.
+4. Enable Google as a Firebase Authentication provider and authorize the Admin Console domain.
 
-## Security
+## Android Firebase configuration
 
-The included rules are an initial deny-by-default foundation, not a completed security audit. Bootstrap the first Super Admin only through a trusted server-side process after verifying the owner's Firebase identity. Never grant roles from the Android client. Do not put service-account keys, signing keys, or passwords in this repository.
+Keep `app/google-services.json` out of Git. The app applies the Google Services Gradle plugin only when this file is present. For the final APK workflow, add a GitHub repository secret named `GOOGLE_SERVICES_JSON` containing the base64-encoded complete Android configuration file. The release workflow validates the project ID and Android package before building.
 
-## Product constraints
+The Google OAuth Web Client ID used by Android is configured in the app. Register the final debug/release SHA-1 and SHA-256 signing fingerprints in Firebase Authentication before testing sign-in on device.
 
-- Streaming is watch-only and requires authorized destinations and licensing.
-- Ticketing is request-based; no prices, availability, transport partner or pickup guarantee is represented.
-- Upgrade entitlements and rewards remain disabled until policy and server-side grant flows are defined.
-- Marketplace brand display requires legitimate assets and must not imply endorsement.
+## Backend and deployment
 
-See `docs/implementation-status.md` for delivered foundations, outstanding work and external requirements.
+Cloud Functions source: `backend/functions/src/index.ts`.
+
+Before deployment, create a local `backend/functions/.env.univance` file containing the verified owner's Firebase Auth UID:
+
+```dotenv
+UNIVANCE_SUPER_ADMIN_UID=YOUR_VERIFIED_FIREBASE_AUTH_UID
+```
+
+Never commit that local environment file, service-account keys, signing keys or passwords. Bootstrap the Super Admin only after confirming the UID belongs to the owner.
+
+From the repository root, deploy after reviewing the target Firebase project and current rules:
+
+```bash
+firebase deploy --only functions,firestore:rules,firestore:indexes,storage,hosting
+```
+
+Firebase Hosting serves the Admin Console from `admin-panel/`. Make sure the local `admin-panel/firebase-config.js` exists before deploying Hosting.
+
+## Product integrity constraints
+
+- Streaming is watch-only and only configured authorized destinations may be shown.
+- Ticketing is an enquiry workflow, not instant issuance or a fare/availability guarantee. Univance does not collect advance payment in this flow.
+- Upgraded entitlements are granted only by Super Admin through server-side functions.
+- Discovery opportunities do not promise earnings. Daily activity participation does not award money or points until a published rewards policy exists.
+- Brand assets and live-stream destinations must be legitimate and must not imply unauthorized partnerships.
+- No service-account credentials or private signing keys belong in the repository.
+
+See `docs/implementation-status.md` for the current delivery checklist and remaining verification work.
