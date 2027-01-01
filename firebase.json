@@ -1,12 +1,38 @@
 {
-  "firestore": { "rules": "firestore.rules", "indexes": "firebase/firestore.indexes.json" },
-  "storage": { "rules": "firebase/storage.rules" },
-  "functions": [{ "source": "backend/functions", "codebase": "univance", "runtime": "nodejs22" }],
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firebase/firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "firebase/storage.rules"
+  },
+  "functions": [
+    {
+      "source": "backend/functions",
+      "codebase": "univance",
+      "runtime": "nodejs22",
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ],
   "hosting": {
     "public": "admin-panel",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "headers": [
-      { "source": "**/*.@(js|css)", "headers": [{ "key": "Cache-Control", "value": "public,max-age=300" }] }
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public,max-age=300"
+          }
+        ]
+      }
     ]
   }
 }
