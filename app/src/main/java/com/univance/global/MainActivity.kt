@@ -1052,7 +1052,7 @@ private fun SupportRequestScreen(
     }
 }
 
-private data class UserNotice(val id: String, val title: String, val body: String, val read: Boolean)
+private data class UserNotice(val id: String, val title: String, val body: String, val read: Boolean, val attachmentPaths: List<String> = emptyList())
 
 @Composable
 private fun NotificationsScreen(
@@ -1198,25 +1198,35 @@ private fun SupportThreadScreen(
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    fun refresh() {
-        if (user == null) return
-        loading = true
-        val db = FirebaseFirestore.getInstance()
-        db.collection("supportTickets").document(ticketId).get().addOnSuccessListener { ticket ->
-            subject = ticket.getString("subject") ?: subject
-            status = ticket.getString("status") ?: status
-        }
-        db.collection("supportTickets").document(ticketId).collection("messages")
-            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.ASCENDING).get()
-            .addOnSuccessListener { result ->
-                messages.clear()
-                result.documents.forEach { d ->
-                    messages.add(UserNotice(d.id, d.getString("senderUid") ?: "", d.getString("body") ?: "", false))
+    DisposableEffect(ticketId, user?.uid) {
+        if (user != null && ticketId.isNotBlank()) {
+            loading = true
+            val db = FirebaseFirestore.getInstance()
+            val ticketListener = db.collection("supportTickets").document(ticketId).addSnapshotListener { ticket, _ ->
+                if (ticket != null && ticket.exists()) {
+                    subject = ticket.getString("subject") ?: subject
+                    status = ticket.getString("status") ?: status
                 }
-                loading = false
-            }.addOnFailureListener { loading = false }
+            }
+            val messagesListener = db.collection("supportTickets").document(ticketId).collection("messages")
+                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.ASCENDING)
+                .addSnapshotListener { result, error ->
+                    if (error == null && result != null) {
+                        messages.clear()
+                        result.documents.forEach { d ->
+                            val attachments = (d.get("attachments") as? List<*>)?.mapNotNull { item ->
+                                (item as? Map<*, *>)?.get("storagePath") as? String
+                            } ?: emptyList()
+                            messages.add(UserNotice(d.id, d.getString("senderUid") ?: "", d.getString("body") ?: "", false, attachments))
+                        }
+                    }
+                    loading = false
+                }
+            onDispose { ticketListener.remove(); messagesListener.remove() }
+        } else {
+            onDispose { }
+        }
     }
-    LaunchedEffect(ticketId, user?.uid) { refresh() }
     Column(modifier.fillMaxSize().padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
@@ -1235,6 +1245,13 @@ private fun SupportThreadScreen(
                         Text(if (mine) "You" else "Univance Support", color = if (mine) cyan else foreground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         Spacer(Modifier.height(4.dp))
                         Text(message.body, color = foreground, fontSize = 13.sp, lineHeight = 19.sp)
+                        message.attachmentPaths.forEachIndexed { index, path ->
+                            TextButton(onClick = {
+                                FirebaseStorage.getInstance().reference.child(path).downloadUrl
+                                    .addOnSuccessListener { uri -> context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                                    .addOnFailureListener { error -> Toast.makeText(context, error.localizedMessage ?: "Attachment unavailable", Toast.LENGTH_LONG).show() }
+                            }) { Text("Open attachment ${index + 1}") }
+                        }
                     }
                 }
             }
@@ -1247,7 +1264,7 @@ private fun SupportThreadScreen(
                 IconButton(enabled = reply.isNotBlank() && !sending, onClick = {
                     sending = true
                     FirebaseFunctions.getInstance().getHttpsCallable("replyToSupportTicket").call(mapOf("ticketId" to ticketId, "body" to reply))
-                        .addOnSuccessListener { reply = ""; sending = false; refresh() }
+                        .addOnSuccessListener { reply = ""; sending = false }
                         .addOnFailureListener { error -> sending = false; Toast.makeText(context, error.localizedMessage ?: "Could not send reply", Toast.LENGTH_LONG).show() }
                 }) { Icon(Icons.Default.Send, null, tint = cyan) }
             }
