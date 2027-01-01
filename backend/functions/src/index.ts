@@ -106,7 +106,7 @@ export const setUserUpgradeEntitlement = onCall(async (request) => {
   await requireAdmin(actorUid, true);
   const targetUid = cleanText(request.data?.uid, 128);
   const upgraded = request.data?.upgraded === true;
-  if (!targetUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "A valid user UID is required.");
+  if (!targetUid || targetUid === actorUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "A valid non-Super-Admin user UID is required.");
   const ref = db.collection("users").doc(targetUid);
   const user = await ref.get();
   if (!user.exists) throw new HttpsError("not-found", "User profile not found.");
@@ -120,7 +120,7 @@ export const setUserAccountDisabled = onCall(async (request) => {
   await requireAdmin(actorUid, true);
   const targetUid = cleanText(request.data?.uid, 128);
   const disabled = request.data?.disabled === true;
-  if (!targetUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "The Super Admin account is protected.");
+  if (!targetUid || targetUid === actorUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "The Super Admin account is protected.");
   try {
     await getAuth().updateUser(targetUid, { disabled });
   } catch {
@@ -239,6 +239,7 @@ export const saveManagedContent = onCall(async (request) => {
     else if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) item[key] = value;
   }
   if (!cleanText(item.title, 120)) throw new HttpsError("invalid-argument", "A title is required.");
+  if (collectionName === "brands") item.enabled = item.status === "published";
   const itemId = cleanText(request.data?.itemId, 128);
   const ref = itemId ? db.collection(collectionName).doc(itemId) : db.collection(collectionName).doc();
   await ref.set({ ...item, updatedBy: uid, updatedAt: FieldValue.serverTimestamp(), ...(itemId ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
