@@ -1232,7 +1232,7 @@ private fun SupportThreadScreen(
                 }
             }
         }
-        if (user != null) {
+        if (user != null && status != "closed") {
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicTextField(reply, { reply = it }, Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(cardColor).padding(14.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 13.sp), decorationBox = { inner -> if (reply.isEmpty()) Text("Write a reply…", color = muted); inner() })
@@ -1244,6 +1244,8 @@ private fun SupportThreadScreen(
                         .addOnFailureListener { error -> sending = false; Toast.makeText(context, error.localizedMessage ?: "Could not send reply", Toast.LENGTH_LONG).show() }
                 }) { Icon(Icons.Default.Send, null, tint = cyan) }
             }
+        } else if (user != null) {
+            Text("This support request is closed.", color = muted, fontSize = 12.sp)
         }
     }
 }
