@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -294,6 +295,8 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     var page by remember { mutableStateOf("Home") }
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
+    var fontScale by remember { mutableStateOf(prefs.getFloat("font_scale", 1f)) }
+    val baseDensity = LocalDensity.current
     var search by remember { mutableStateOf("") }
     var supportThreadId by remember { mutableStateOf("") }
     var selectedBrandId by remember { mutableStateOf("") }
@@ -309,7 +312,10 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     val foreground = if (darkMode) ice else Color(0xFF14213A)
     val cardColor = if (darkMode) panel else Color.White
     MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = cyan, background = midnight, surface = panel) else lightColorScheme(primary = Color(0xFF3157A6), background = background, surface = Color.White)) {
-        CompositionLocalProvider(LocalLayoutDirection provides if (language == "اردو" || language == "العربية") LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if (language == "اردو" || language == "العربية") LayoutDirection.Rtl else LayoutDirection.Ltr,
+            LocalDensity provides baseDensity.copy(fontScale = baseDensity.fontScale * fontScale)
+        ) {
         Scaffold(
             containerColor = background,
             bottomBar = {
@@ -347,9 +353,10 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onOpen = openPage, onNotifications = { openPage("Notifications") }
                 )
                 "Profile" -> ProfileScreen(
-                    Modifier.padding(padding), language, darkMode, foreground, cardColor, user, analyticsEnabled, onAnalyticsChange, onGoogleSignIn, onSignOut,
+                    Modifier.padding(padding), language, darkMode, fontScale, foreground, cardColor, user, analyticsEnabled, onAnalyticsChange, onGoogleSignIn, onSignOut,
                     onLanguage = { language = it; prefs.edit().putString("language", it).apply(); if (user != null && FirebaseApp.getApps(context).isNotEmpty()) FirebaseFirestore.getInstance().collection("users").document(user.uid).update("language", it, "updatedAt", FieldValue.serverTimestamp()) },
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
+                    onFontScale = { fontScale = it; prefs.edit().putFloat("font_scale", it).apply() },
                     onOpen = openPage
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), language, foreground, cardColor, search, { search = it }, openPage)
@@ -407,7 +414,7 @@ private fun HomeScreen(
                     Text(copyFor(language, "Your world. Connected."), color = muted, fontSize = 10.sp, letterSpacing = 1.sp)
                 }
                 IconButton(onClick = onNotifications) {
-                    Icon(Icons.Default.NotificationsNone, null, tint = foreground)
+                    Icon(Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = foreground)
                 }
             }
         }
@@ -727,7 +734,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
 }
 
 @Composable
-private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
+private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, fontScale: Float, foreground: Color, cardColor: Color, user: FirebaseUser?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFontScale: (Float) -> Unit, onOpen: (String) -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text(copyFor(language, "Your profile"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
@@ -764,6 +771,10 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         Row(Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(copyFor(language, "Dark appearance"), color = foreground, modifier = Modifier.weight(1f)); Switch(checked = darkMode, onCheckedChange = onDark)
         }
+        Spacer(Modifier.height(10.dp))
+        Text("Text size", color = foreground, fontWeight = FontWeight.SemiBold)
+        Slider(value = fontScale, onValueChange = onFontScale, valueRange = 0.85f..1.3f, steps = 8)
+        Text(if (fontScale > 1.12f) "Large text enabled" else "Adjust text size for comfortable reading", color = muted, fontSize = 10.sp)
         Text("Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
