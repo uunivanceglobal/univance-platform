@@ -78,6 +78,20 @@ export const setAdmin = onCall(async (request) => {
   return { ok: true };
 });
 
+export const recordUsageMetric = onCall(async (request) => {
+  requireAuth(request);
+  const eventName = cleanText(request.data?.eventName, 50);
+  if (!/^[a-z0-9_]{1,50}$/.test(eventName)) throw new HttpsError("invalid-argument", "Invalid analytics event.");
+  const day = new Date().toISOString().slice(0, 10);
+  const ref = db.collection("analyticsDaily").doc(day);
+  await db.runTransaction(async (tx) => {
+    const existing = await tx.get(ref);
+    if (existing.exists) tx.update(ref, { ["counts." + eventName]: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });
+    else tx.set(ref, { date: day, counts: { [eventName]: 1 }, updatedAt: FieldValue.serverTimestamp() });
+  });
+  return { ok: true };
+});
+
 export const registerDeviceToken = onCall(async (request) => {
   const uid = requireAuth(request);
   const token = cleanText(request.data?.token, 4096);
