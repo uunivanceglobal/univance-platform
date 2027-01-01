@@ -347,7 +347,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
                     onOpen = openPage
                 )
-                "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, openPage)
+                "Search" -> SearchScreen(Modifier.padding(padding), language, foreground, cardColor, search, { search = it }, openPage)
                 "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor)
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
@@ -681,7 +681,7 @@ private fun FormField(label: String, value: String, onValue: (String) -> Unit, c
 }
 
 @Composable
-private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color, query: String, onQuery: (String) -> Unit, onOpen: (String) -> Unit) {
+private fun SearchScreen(modifier: Modifier, language: String, foreground: Color, cardColor: Color, query: String, onQuery: (String) -> Unit, onOpen: (String) -> Unit) {
     val context = LocalContext.current
     val remoteItems = remember { mutableStateListOf<PublishedItem>() }
     LaunchedEffect(Unit) {
