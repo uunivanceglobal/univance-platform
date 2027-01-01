@@ -1,6 +1,15 @@
 package com.univance.global
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
@@ -46,9 +55,57 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
+    private var auth: FirebaseAuth? = null
+    private var signedInUser by mutableStateOf<FirebaseUser?>(null)
+    private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            try {
+                val account = GoogleSignIn.getSignedInAccountFromIntent(result.data).getResult(ApiException::class.java)
+                val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+                auth?.signInWithCredential(credential)?.addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        signedInUser = auth?.currentUser
+                        Toast.makeText(this, "Welcome to Univance", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, task.exception?.localizedMessage ?: "Google sign-in failed", Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (error: ApiException) {
+                Toast.makeText(this, "Google sign-in cancelled or unavailable", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun startGoogleSignIn() {
+        if (auth == null) {
+            Toast.makeText(this, "Firebase setup is required before Google sign-in can be used.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .requestIdToken("330047816763-n2hfvi9hqti722it02u3ca2m97bdlqld.apps.googleusercontent.com")
+            .build()
+        googleSignInLauncher.launch(GoogleSignIn.getClient(this, options).signInIntent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { UnivanceApp() }
+        if (FirebaseApp.initializeApp(this) != null) {
+            auth = FirebaseAuth.getInstance()
+            signedInUser = auth?.currentUser
+            auth?.addAuthStateListener { signedInUser = it.currentUser }
+        }
+        setContent {
+            UnivanceApp(
+                user = signedInUser,
+                onGoogleSignIn = { startGoogleSignIn() },
+                onSignOut = {
+                    auth?.signOut()
+                    GoogleSignIn.getClient(this, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
+                    signedInUser = null
+                }
+            )
+        }
     }
 }
 
@@ -386,13 +443,25 @@ private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color
 }
 
 @Composable
-private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
+private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text("Your profile", color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cardColor).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(54.dp).clip(CircleShape).background(Brush.linearGradient(listOf(cyan, violet))), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
-            Spacer(Modifier.width(14.dp)); Column { Text("Welcome to Univance", color = foreground, fontWeight = FontWeight.Bold); Text("Sign in to personalize your profile", color = muted, fontSize = 11.sp) }
+            Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) {
+                Text(user?.displayName ?: "Welcome to Univance", color = foreground, fontWeight = FontWeight.Bold)
+                Text(user?.email ?: "Sign in to personalize your profile", color = muted, fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        if (user == null) {
+            Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Login, null); Spacer(Modifier.width(8.dp)); Text("Continue with Google")
+            }
+            Text("Secure sign-in powered by Firebase Authentication.", color = muted, fontSize = 10.sp)
+        } else {
+            OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
         }
         Spacer(Modifier.height(20.dp))
         Text(copyFor(language, "Upgrade Your Account"), color = foreground, fontWeight = FontWeight.Bold)
