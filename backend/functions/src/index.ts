@@ -258,7 +258,7 @@ export const replyToSupportTicket = onCall(async (request) => {
 
 export const setSupportTicketStatus = onCall(async (request) => {
   const uid = requireAuth(request);
-  await requireAdmin(uid, "support");
+  await requireAdmin(uid, false, "support");
   const ticketId = cleanText(request.data?.ticketId, 128);
   const status = cleanText(request.data?.status, 30);
   if (!ticketId || !["open", "in_progress", "closed"].includes(status)) throw new HttpsError("invalid-argument", "Invalid support status.");
