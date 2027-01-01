@@ -104,6 +104,10 @@ service cloud.firestore {
       allow read: if isSuperAdmin();
       allow write: if false;
     }
+    match /analyticsDaily/{dayId} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
