@@ -1,6 +1,9 @@
 package com.univance.global
 
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -10,6 +13,12 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.messaging.FirebaseMessaging
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
@@ -76,6 +85,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun syncSignedInUser(user: FirebaseUser) {
+        val profile = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+        profile.get().addOnSuccessListener { snapshot ->
+            if (!snapshot.exists()) {
+                profile.set(mapOf(
+                    "displayName" to (user.displayName ?: ""),
+                    "email" to (user.email ?: ""),
+                    "photoURL" to (user.photoUrl?.toString() ?: ""),
+                    "language" to "English",
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                ))
+            }
+        }
+        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+            FirebaseFunctions.getInstance().getHttpsCallable("registerDeviceToken")
+                .call(mapOf("token" to token, "platform" to "android"))
+        }
+    }
+
     private fun startGoogleSignIn() {
         if (auth == null) {
             Toast.makeText(this, "Firebase setup is required before Google sign-in can be used.", Toast.LENGTH_LONG).show()
@@ -93,7 +122,7 @@ class MainActivity : ComponentActivity() {
         if (FirebaseApp.initializeApp(this) != null) {
             auth = FirebaseAuth.getInstance()
             signedInUser = auth?.currentUser
-            auth?.addAuthStateListener { signedInUser = it.currentUser }
+            auth?.addAuthStateListener { state -> signedInUser = state.currentUser; state.currentUser?.let { syncSignedInUser(it) } }
         }
         setContent {
             UnivanceApp(
