@@ -310,7 +310,70 @@ private fun copyFor(language: String, key: String): String {
         "हिन्दी" -> hi
         else -> emptyMap()
     }
-    return dictionary[key] ?: key
+    val extra = when (language) {
+        "اردو" -> mapOf(
+            "Departure city" to "روانگی کا شہر", "Destination city" to "منزل کا شہر", "Travel date (YYYY-MM-DD)" to "سفر کی تاریخ (YYYY-MM-DD)",
+            "Passengers (1–12)" to "مسافروں کی تعداد (1–12)", "Contact number or email" to "رابطہ نمبر یا ای میل",
+            "I need home pickup" to "مجھے گھر سے پک اپ چاہیے", "Pickup address" to "پک اپ کا پتہ",
+            "Additional notes (optional)" to "اضافی تفصیل (اختیاری)", "Submit travel request" to "سفر کی درخواست جمع کریں",
+            "Subject" to "موضوع", "Category" to "زمرہ", "Describe your issue" to "اپنا مسئلہ بیان کریں",
+            "How can we help?" to "ہم آپ کی کیا مدد کر سکتے ہیں؟", "Create support request" to "سپورٹ درخواست بنائیں",
+            "Attach image or PDF (under 10 MB)" to "تصویر یا PDF منسلک کریں (10 MB سے کم)",
+            "Your activity" to "آپ کی سرگرمیاں", "No activity yet" to "ابھی کوئی سرگرمی نہیں",
+            "Additional profile details" to "اضافی پروفائل تفصیلات", "Country" to "ملک", "Phone (optional)" to "فون (اختیاری)",
+            "Short bio (optional)" to "مختصر تعارف (اختیاری)", "Save profile details" to "پروفائل محفوظ کریں"
+        )
+        "العربية" -> mapOf(
+            "Departure city" to "مدينة المغادرة", "Destination city" to "مدينة الوصول", "Travel date (YYYY-MM-DD)" to "تاريخ السفر",
+            "Passengers (1–12)" to "عدد المسافرين", "Contact number or email" to "رقم الهاتف أو البريد الإلكتروني",
+            "I need home pickup" to "أحتاج إلى الاستلام من المنزل", "Pickup address" to "عنوان الاستلام",
+            "Additional notes (optional)" to "ملاحظات إضافية (اختياري)", "Submit travel request" to "إرسال طلب السفر",
+            "Subject" to "الموضوع", "Category" to "الفئة", "Describe your issue" to "صف المشكلة",
+            "How can we help?" to "كيف يمكننا مساعدتك؟", "Create support request" to "إنشاء طلب دعم",
+            "Attach image or PDF (under 10 MB)" to "إرفاق صورة أو PDF (أقل من 10 MB)",
+            "Your activity" to "نشاطك", "No activity yet" to "لا يوجد نشاط بعد",
+            "Additional profile details" to "تفاصيل إضافية للملف", "Country" to "البلد", "Phone (optional)" to "الهاتف (اختياري)",
+            "Short bio (optional)" to "نبذة قصيرة (اختياري)", "Save profile details" to "حفظ تفاصيل الملف"
+        )
+        "Español" -> mapOf(
+            "Departure city" to "Ciudad de salida", "Destination city" to "Ciudad de destino", "Travel date (YYYY-MM-DD)" to "Fecha de viaje",
+            "Passengers (1–12)" to "Pasajeros (1–12)", "Contact number or email" to "Teléfono o correo electrónico",
+            "I need home pickup" to "Necesito recogida en casa", "Pickup address" to "Dirección de recogida",
+            "Additional notes (optional)" to "Notas adicionales (opcional)", "Submit travel request" to "Enviar solicitud de viaje",
+            "Subject" to "Asunto", "Category" to "Categoría", "Describe your issue" to "Describe tu problema",
+            "How can we help?" to "¿Cómo podemos ayudarte?", "Create support request" to "Crear solicitud de soporte",
+            "Attach image or PDF (under 10 MB)" to "Adjuntar imagen o PDF (menos de 10 MB)",
+            "Your activity" to "Tu actividad", "No activity yet" to "Aún no hay actividad",
+            "Additional profile details" to "Detalles adicionales del perfil", "Country" to "País", "Phone (optional)" to "Teléfono (opcional)",
+            "Short bio (optional)" to "Biografía breve (opcional)", "Save profile details" to "Guardar perfil"
+        )
+        "中文" -> mapOf(
+            "Departure city" to "出发城市", "Destination city" to "目的地城市", "Travel date (YYYY-MM-DD)" to "出行日期",
+            "Passengers (1–12)" to "乘客人数（1–12）", "Contact number or email" to "联系电话或电子邮箱",
+            "I need home pickup" to "需要上门接送", "Pickup address" to "接送地址",
+            "Additional notes (optional)" to "其他说明（可选）", "Submit travel request" to "提交出行请求",
+            "Subject" to "主题", "Category" to "类别", "Describe your issue" to "描述你的问题",
+            "How can we help?" to "我们如何帮助你？", "Create support request" to "创建支持请求",
+            "Attach image or PDF (under 10 MB)" to "添加图片或 PDF（小于 10 MB）",
+            "Your activity" to "你的活动", "No activity yet" to "暂无活动",
+            "Additional profile details" to "其他个人资料", "Country" to "国家", "Phone (optional)" to "电话（可选）",
+            "Short bio (optional)" to "个人简介（可选）", "Save profile details" to "保存资料"
+        )
+        "हिन्दी" -> mapOf(
+            "Departure city" to "प्रस्थान शहर", "Destination city" to "गंतव्य शहर", "Travel date (YYYY-MM-DD)" to "यात्रा की तारीख",
+            "Passengers (1–12)" to "यात्री (1–12)", "Contact number or email" to "संपर्क नंबर या ईमेल",
+            "I need home pickup" to "मुझे घर से पिकअप चाहिए", "Pickup address" to "पिकअप का पता",
+            "Additional notes (optional)" to "अतिरिक्त जानकारी (वैकल्पिक)", "Submit travel request" to "यात्रा अनुरोध भेजें",
+            "Subject" to "विषय", "Category" to "श्रेणी", "Describe your issue" to "अपनी समस्या बताएं",
+            "How can we help?" to "हम आपकी कैसे मदद कर सकते हैं?", "Create support request" to "सहायता अनुरोध बनाएं",
+            "Attach image or PDF (under 10 MB)" to "छवि या PDF संलग्न करें (10 MB से कम)",
+            "Your activity" to "आपकी गतिविधि", "No activity yet" to "अभी कोई गतिविधि नहीं",
+            "Additional profile details" to "अतिरिक्त प्रोफ़ाइल विवरण", "Country" to "देश", "Phone (optional)" to "फ़ोन (वैकल्पिक)",
+            "Short bio (optional)" to "संक्षिप्त परिचय (वैकल्पिक)", "Save profile details" to "प्रोफ़ाइल सहेजें"
+        )
+        else -> emptyMap()
+    }
+    return dictionary[key] ?: extra[key] ?: key
 }
 
 @Composable
