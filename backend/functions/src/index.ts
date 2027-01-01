@@ -101,6 +101,7 @@ export const registerDeviceToken = onCall(async (request) => {
   await db.collection("users").doc(uid).collection("devices").doc(tokenId).set({
     token, platform, updatedAt: FieldValue.serverTimestamp()
   }, { merge: true });
+  await getMessaging().subscribeToTopic([token], "univance_all");
   return { ok: true };
 });
 
@@ -123,6 +124,32 @@ async function sendUserPush(uid: string, title: string, body: string, data: Reco
     }
   }
 }
+
+export const sendBroadcastNotification = onCall(async (request) => {
+  const uid = requireAuth(request);
+  await requireAdmin(uid, false, "notifications");
+  const title = cleanText(request.data?.title, 90);
+  const body = cleanText(request.data?.body, 400);
+  if (!title || body.length < 5) throw new HttpsError("invalid-argument", "A title and a meaningful notification message are required.");
+  const users = await db.collection("users").select("email").get();
+  for (let offset = 0; offset < users.docs.length; offset += 450) {
+    const batch = db.batch();
+    users.docs.slice(offset, offset + 450).forEach((user) => {
+      batch.set(db.collection("notifications").doc(), {
+        ownerUid: user.id, type: "broadcast", title, body, read: false,
+        createdBy: uid, createdAt: FieldValue.serverTimestamp()
+      });
+    });
+    await batch.commit();
+  }
+  try {
+    await getMessaging().send({ topic: "univance_all", notification: { title, body }, data: { type: "broadcast" } });
+  } catch (error) {
+    console.error("Univance broadcast push failed", error);
+  }
+  await audit(uid, "broadcast_notification", "users", { recipients: users.size, title });
+  return { ok: true, recipients: users.size };
+});
 
 export const setUserUpgradeEntitlement = onCall(async (request) => {
   const actorUid = requireAuth(request);
