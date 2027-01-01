@@ -44,7 +44,7 @@ class UnivanceMessagingService : FirebaseMessagingService() {
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-        }.setSmallIcon(android.R.drawable.ic_dialog_info)
+        }.setSmallIcon(R.drawable.ic_univance_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(pendingIntent)
