@@ -173,6 +173,7 @@ export const setUserAccountDisabled = onCall(async (request) => {
   if (!targetUid || targetUid === actorUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "The Super Admin account is protected.");
   try {
     await getAuth().updateUser(targetUid, { disabled });
+    if (disabled) await getAuth().revokeRefreshTokens(targetUid);
   } catch {
     throw new HttpsError("not-found", "Firebase Auth user not found.");
   }
