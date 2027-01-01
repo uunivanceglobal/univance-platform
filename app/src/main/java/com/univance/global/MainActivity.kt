@@ -22,7 +22,6 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import com.google.firebase.analytics.FirebaseAnalytics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
