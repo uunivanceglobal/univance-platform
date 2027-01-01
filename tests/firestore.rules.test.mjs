@@ -39,7 +39,7 @@ test("users can create their own limited profile but cannot grant themselves upg
   }));
   const ownerDb = env.authenticatedContext("user1", { email: "user1@example.com" }).firestore();
   await assertFails(updateDoc(doc(ownerDb, "users/user1"), { "entitlements.upgraded": true }));
-  await assertFails(updateDoc(doc(ownerDb, "users/user1"), { bio: "I upgraded myself" }));
+  await assertSucceeds(updateDoc(doc(ownerDb, "users/user1"), { bio: "Optional profile details", country: "Pakistan" }));
 });
 
 test("ticket and support records are visible only to their owner or correctly scoped admins", async () => {
