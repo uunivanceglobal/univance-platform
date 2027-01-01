@@ -54,6 +54,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -376,6 +378,18 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
         ) { padding ->
             AnimatedContent(
                 targetState = page,
+                modifier = Modifier.fillMaxSize().pointerInput(page) {
+                    val tabs = listOf("Home", "Search", "Activity", "Profile")
+                    val index = tabs.indexOf(page)
+                    var dragDistance = 0f
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, amount -> dragDistance += amount },
+                        onDragEnd = {
+                            if (index >= 0 && dragDistance < -85f) openPage(tabs[(index + 1).coerceAtMost(tabs.lastIndex)])
+                            else if (index > 0 && dragDistance > 85f) openPage(tabs[index - 1])
+                        }
+                    )
+                },
                 transitionSpec = {
                     (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
                         (fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 18 })
