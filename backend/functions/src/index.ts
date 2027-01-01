@@ -200,6 +200,10 @@ export const submitTicketRequest = onCall(async (request) => {
   const departureCity = cleanText(request.data?.departureCity, 100);
   const destinationCity = cleanText(request.data?.destinationCity, 100);
   const travelDate = cleanText(request.data?.travelDate, 20);
+  const parsedTravelDate = new Date(travelDate + "T00:00:00.000Z");
+  const validTravelDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(travelDate)
+    && !Number.isNaN(parsedTravelDate.getTime())
+    && parsedTravelDate.toISOString().slice(0, 10) === travelDate;
   const passengers = Number(request.data?.passengers);
   const pickupRequired = request.data?.pickupRequired === true;
   const pickupAddress = cleanText(request.data?.pickupAddress, 500);
