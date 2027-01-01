@@ -600,7 +600,15 @@ private fun copyFor(language: String, key: String): String {
         )
         else -> emptyMap()
     }
-    return dictionary[key] ?: extra[key] ?: common[key] ?: featureLabels[key] ?: dynamicLabels[key] ?: key
+    val statusLabels = when (language) {
+        "اردو" -> mapOf("open" to "کھلا", "in progress" to "جاری ہے", "closed" to "بند", "pending" to "زیرِ التوا", "confirmed" to "تصدیق شدہ", "rejected" to "مسترد", "completed" to "مکمل", "cancelled" to "منسوخ")
+        "العربية" -> mapOf("open" to "مفتوح", "in progress" to "قيد التنفيذ", "closed" to "مغلق", "pending" to "قيد الانتظار", "confirmed" to "مؤكد", "rejected" to "مرفوض", "completed" to "مكتمل", "cancelled" to "ملغي")
+        "Español" -> mapOf("open" to "Abierto", "in progress" to "En curso", "closed" to "Cerrado", "pending" to "Pendiente", "confirmed" to "Confirmado", "rejected" to "Rechazado", "completed" to "Completado", "cancelled" to "Cancelado")
+        "中文" -> mapOf("open" to "已开启", "in progress" to "处理中", "closed" to "已关闭", "pending" to "待处理", "confirmed" to "已确认", "rejected" to "已拒绝", "completed" to "已完成", "cancelled" to "已取消")
+        "हिन्दी" -> mapOf("open" to "खुला", "in progress" to "जारी", "closed" to "बंद", "pending" to "लंबित", "confirmed" to "पुष्टि की गई", "rejected" to "अस्वीकृत", "completed" to "पूरा", "cancelled" to "रद्द")
+        else -> emptyMap()
+    }
+    return dictionary[key] ?: extra[key] ?: common[key] ?: featureLabels[key] ?: dynamicLabels[key] ?: statusLabels[key] ?: key
 }
 
 @Composable
@@ -1393,7 +1401,7 @@ private fun HistoryScreen(
                             Text(copyFor(language, item.kind) + " · " + item.reference, color = foreground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(item.summary, color = muted, fontSize = 11.sp)
                         }
-                        Text(item.status.replace("_", " "), color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(copyFor(language, item.status.replace("_", " ")), color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1457,7 +1465,7 @@ private fun SupportThreadScreen(
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
             Column(Modifier.weight(1f)) {
                 Text(subject, color = foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(copyFor(language, "Status") + ": " + status.replace("_", " "), color = muted, fontSize = 11.sp)
+                Text(copyFor(language, "Status") + ": " + copyFor(language, status.replace("_", " ")), color = muted, fontSize = 11.sp)
             }
         }
         when {
