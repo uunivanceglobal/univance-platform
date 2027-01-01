@@ -375,7 +375,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
             AlertDialog(
                 onDismissRequest = { if (!update.forceUpdate) onDismissUpdate() },
                 title = { Text("Univance update available") },
-                text = { Text(update.message + "\\n\\nVersion: " + update.versionName) },
+                text = { Text(update.message + "\n\nVersion: " + update.versionName) },
                 confirmButton = {
                     TextButton(onClick = {
                         if (update.updateUrl.startsWith("https://")) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.updateUrl)))
