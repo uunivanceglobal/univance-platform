@@ -223,7 +223,7 @@ export const publishAnnouncement = onCall(async (request) => {
   return { ok: true };
 });
 
-const managedCollections = ["brands", "catalog", "promotions", "activities", "liveDestinations"] as const;
+const managedCollections = ["brands", "catalog", "promotions", "activities", "liveDestinations", "opportunities"] as const;
 export const saveManagedContent = onCall(async (request) => {
   const uid = requireAuth(request);
   await requireAdmin(uid, false, "content");
