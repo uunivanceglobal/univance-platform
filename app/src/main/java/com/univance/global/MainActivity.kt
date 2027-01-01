@@ -777,7 +777,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
             val query = if (source == "brands") FirebaseFirestore.getInstance().collection(source).whereEqualTo("enabled", true)
                 else FirebaseFirestore.getInstance().collection(source).whereEqualTo("status", "published")
             query.limit(30).get().addOnSuccessListener { result ->
-                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: "") }.filter { page != "Promotions" || it.isCurrentlyAvailable() }
+                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.get("price")?.toString() ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: "") }.filter { page != "Promotions" || it.isCurrentlyAvailable() }
                 loadingListings = false
             }.addOnFailureListener { loadingListings = false }
         }
@@ -941,7 +941,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
                 val q = if (name == "brands") ref.whereEqualTo("enabled", true) else ref.whereEqualTo("status", "published")
                 q.limit(40).get().addOnSuccessListener { result ->
                     result.documents.forEach { d ->
-                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: ""))
+                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.get("price")?.toString() ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: ""))
                     }
                 }
             }
@@ -1397,7 +1397,7 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, language: St
                 db.collection("catalog").whereEqualTo("brand", resolvedBrandName).whereEqualTo("status", "published").limit(50).get()
                     .addOnSuccessListener { result ->
                         products.clear()
-                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: "")) }
+                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.get("price")?.toString() ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "", d.getString("startsAt") ?: "", d.getString("endsAt") ?: "")) }
                         loading = false
                     }.addOnFailureListener { loading = false }
             }.addOnFailureListener { loading = false }
