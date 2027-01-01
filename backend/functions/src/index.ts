@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { getMessaging } from "firebase-admin/messaging";
 import { createHash } from "node:crypto";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
@@ -99,6 +100,36 @@ async function sendUserPush(uid: string, title: string, body: string, data: Reco
   const invalid = result.responses.map((r, i) => (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? valid[i] : null).filter(Boolean);
   await Promise.all(invalid.map(d => d!.ref.delete()));
 }
+
+export const setUserUpgradeEntitlement = onCall(async (request) => {
+  const actorUid = requireAuth(request);
+  await requireAdmin(actorUid, true);
+  const targetUid = cleanText(request.data?.uid, 128);
+  const upgraded = request.data?.upgraded === true;
+  if (!targetUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "A valid user UID is required.");
+  const ref = db.collection("users").doc(targetUid);
+  const user = await ref.get();
+  if (!user.exists) throw new HttpsError("not-found", "User profile not found.");
+  await ref.set({ entitlements: { ...(user.get("entitlements") || {}), upgraded }, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  await audit(actorUid, "user_upgrade_entitlement_changed", targetUid, { upgraded });
+  return { ok: true, upgraded };
+});
+
+export const setUserAccountDisabled = onCall(async (request) => {
+  const actorUid = requireAuth(request);
+  await requireAdmin(actorUid, true);
+  const targetUid = cleanText(request.data?.uid, 128);
+  const disabled = request.data?.disabled === true;
+  if (!targetUid || targetUid === superAdminUid.value()) throw new HttpsError("invalid-argument", "The Super Admin account is protected.");
+  try {
+    await getAuth().updateUser(targetUid, { disabled });
+  } catch {
+    throw new HttpsError("not-found", "Firebase Auth user not found.");
+  }
+  await db.collection("users").doc(targetUid).set({ accountStatus: disabled ? "disabled" : "active", updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  await audit(actorUid, "user_account_status_changed", targetUid, { disabled });
+  return { ok: true, disabled };
+});
 
 export const submitTicketRequest = onCall(async (request) => {
   const uid = requireAuth(request);
