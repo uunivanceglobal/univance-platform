@@ -991,7 +991,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                 }
             }
         } else {
-            EmptyState(Icons.Default.AutoAwesome, copyFor(language, "Coming soon"), details, foreground)
+            EmptyState(Icons.Default.AutoAwesome, copyFor(language, "Coming soon"), copyFor(language, details), foreground)
         }
     }
 }
