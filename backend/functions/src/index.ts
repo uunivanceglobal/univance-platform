@@ -155,6 +155,22 @@ export const submitTicketRequest = onCall(async (request) => {
   return { ticketId: ref.id, reference, status: "submitted" };
 });
 
+export const joinActivity = onCall(async (request) => {
+  const uid = requireAuth(request);
+  const activityId = cleanText(request.data?.activityId, 128).replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!activityId) throw new HttpsError("invalid-argument", "An activity ID is required.");
+  const activity = await db.collection("activities").doc(activityId).get();
+  if (!activity.exists || activity.get("status") !== "published") throw new HttpsError("not-found", "This activity is not available.");
+  const ref = db.collection("activityParticipations").doc(activityId + "_" + uid);
+  const joined = await db.runTransaction(async (tx) => {
+    const existing = await tx.get(ref);
+    if (existing.exists) return false;
+    tx.set(ref, { activityId, ownerUid: uid, status: "joined", joinedAt: FieldValue.serverTimestamp() });
+    return true;
+  });
+  return { ok: true, joined, status: joined ? "joined" : "already_joined" };
+});
+
 export const createSupportRequest = onCall(async (request) => {
   const uid = requireAuth(request);
   const subject = cleanText(request.data?.subject, 140);
