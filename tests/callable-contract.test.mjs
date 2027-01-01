@@ -19,6 +19,7 @@ test("Android and Admin Console callable names are exported by the Firebase back
 
   assert.ok(androidCalls.length > 0, "Android should declare Firebase callable integrations");
   assert.ok(adminCalls.length > 0, "Admin Console should declare Firebase callable integrations");
+  assert.match(backend, /token\\.length < 40 \\|\\| \/\\\\s\/\.test\\(token\\)/, "FCM token validation should reject whitespace characters");
   for (const name of [...new Set([...androidCalls, ...adminCalls])]) {
     assert.ok(exported.has(name), `Firebase callable "${name}" is referenced by a client but is not exported by the backend`);
   }
