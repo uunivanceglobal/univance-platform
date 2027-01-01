@@ -249,7 +249,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
-                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, { page = "Home" }, { page = "Ticket Request" })
+                else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, user, onGoogleSignIn, { page = "Home" }, { page = "Ticket Request" })
             }
         }
         }
@@ -394,10 +394,11 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, o
 }
 
 @Composable
-private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, back: () -> Unit, ticket: () -> Unit) {
+private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, user: FirebaseUser?, onGoogleSignIn: () -> Unit, back: () -> Unit, ticket: () -> Unit) {
     val context = LocalContext.current
     var listings by remember(page) { mutableStateOf<List<PublishedItem>>(emptyList()) }
     var loadingListings by remember(page) { mutableStateOf(false) }
+    var participationMessage by remember(page) { mutableStateOf<String?>(null) }
     val source = when (page) {
         "Live Streaming" -> "liveDestinations"
         "Marketplace" -> "brands"
@@ -460,6 +461,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         } else if (loadingListings) {
             CircularProgressIndicator(color = cyan)
         } else if (listings.isNotEmpty()) {
+            participationMessage?.let { Text(it, color = Color(0xFF69D9A5), fontSize = 12.sp) }
             listings.forEach { item ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (item.imageUrl.startsWith("https://")) {
@@ -473,6 +475,21 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                         if (item.description.isNotBlank()) Text(item.description, color = muted, fontSize = 11.sp, lineHeight = 16.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         if (page == "Live Streaming" && item.destinationUrl.startsWith("https://")) {
                             TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text("Watch via authorized provider") }
+                        }
+                        if (page == "Daily Activities") {
+                            if (user == null) {
+                                TextButton(onClick = onGoogleSignIn) { Text("Sign in to participate") }
+                            } else {
+                                TextButton(onClick = {
+                                    FirebaseFunctions.getInstance().getHttpsCallable("joinActivity").call(mapOf("activityId" to item.id))
+                                        .addOnSuccessListener { result ->
+                                            val response = result.getData() as? Map<*, *>
+                                            participationMessage = if (response?.get("joined") == true) "You're participating." else "You've already joined this activity."
+                                        }.addOnFailureListener { error ->
+                                            Toast.makeText(context, error.localizedMessage ?: "Could not join activity", Toast.LENGTH_LONG).show()
+                                        }
+                                }) { Text("Join activity") }
+                            }
                         }
                     }
                 }
