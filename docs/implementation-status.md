@@ -4,7 +4,7 @@ This document is updated as repository work is completed. A checked item means s
 
 ## Implemented in the current development branch
 - Android Kotlin + Jetpack Compose application foundation.
-- Premium dark-first global dashboard with a custom animated globe/network hero, feature cards, active announcement ticker, global content search, bottom navigation and light/dark preference.
+- Premium dark-first global dashboard with a custom animated globe/network hero, branded launcher icon, feature cards, active announcement ticker, global content search, bottom navigation, internal deep links and light/dark preference.
 - Accessibility foundations: user-adjustable text scaling, larger touch controls, screen-reader labels on key controls and animated empty states.
 - Persisted language preference with expanded translations for English, Urdu, Arabic, Spanish, Chinese and Hindi, including RTL layout for Urdu and Arabic; full screen-by-screen localization still needs completion.
 - Feature destinations for authorized watch-only streaming links, upgraded-account travel requests, upgraded-only global opportunities, per-brand marketplace detail/catalogue pages, daily activity participation and history, promotions, support and profile.
@@ -13,12 +13,13 @@ This document is updated as repository work is completed. A checked item means s
 - Admin backend checks active status and scoped permissions; protected Super Admin target cannot be changed through admin assignment.
 - Firestore rules deny direct client writes to privileged collections and protect entitlement fields.
 - Storage rules limit support uploads by owner, file type and size, permit scoped content administrators to upload managed images, and protect support attachments.
-- Responsive Firebase-backed Admin Console with Google authentication, first-owner bootstrap, role verification, permission-aware navigation, ticket/support conversation and attachment views, managed image uploads, content/brand management, announcements, user upgrade/account management, app update policy and audit views.
+- Responsive Firebase-backed Admin Console with Google authentication, first-owner bootstrap, role verification, permission-aware navigation, ticket/support conversation and attachment views, managed image uploads, content/brand management, announcements and broadcast notifications, user upgrade/account management, app update policy and audit views.
 - Firebase Hosting configuration for the Admin Console and a local-only web Firebase config template.
 - Firestore composite indexes for admin and user notification/request-history query paths.
 - Opt-in anonymous analytics setting; collection is disabled by default and can be enabled or disabled in Profile.
-- CI syntax-checks the Admin Console JavaScript module as well as backend TypeScript and Android Kotlin.
-- CI now compiles Android Kotlin, type-checks backend, syntax-checks the Admin Console and runs Firestore/Storage emulator security tests without generating an APK. Final signed release APK build is a separate manual workflow input requiring explicit owner approval.
+- CI syntax-checks the Admin Console JavaScript module, runs Admin Console integration smoke tests, type-checks backend TypeScript and compiles Android Kotlin.
+- CI compiles Android Kotlin, type-checks the Node.js 22 backend, syntax-checks the Admin Console, runs Admin Console smoke tests and Firestore/Storage emulator security tests without generating an APK. Final signed release APK build is a separate manual workflow input requiring explicit owner approval.
+- A separate manual Firebase deployment workflow is available and requires owner approval plus protected service-account, Web App config and Super Admin UID secrets.
 
 ## Still being implemented / verified
 - Live-device verification of Google Sign-In, Firebase Auth, FCM delivery and account session behaviour after Firebase configuration is installed.
