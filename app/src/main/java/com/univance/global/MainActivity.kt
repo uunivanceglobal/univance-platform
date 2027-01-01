@@ -1083,8 +1083,9 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: 
             loading = true
             val db = FirebaseFirestore.getInstance()
             db.collection("brands").document(brandId).get().addOnSuccessListener { brand ->
-                brandName = brand.getString("title") ?: "Brand"
-                db.collection("catalog").whereEqualTo("brand", brandName).whereEqualTo("status", "published").limit(50).get()
+                val resolvedBrandName = brand.getString("title") ?: "Brand"
+                brandName = resolvedBrandName
+                db.collection("catalog").whereEqualTo("brand", resolvedBrandName).whereEqualTo("status", "published").limit(50).get()
                     .addOnSuccessListener { result ->
                         products.clear()
                         result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "")) }
