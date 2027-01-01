@@ -23,3 +23,6 @@ google-services.json
 # Web tooling
 node_modules/
 dist/
+
+# Local Firebase web configuration (public API key, but environment-specific)
+admin-panel/firebase-config.js
