@@ -17,8 +17,8 @@ This document is updated as repository work is completed. A checked item means s
 - Firebase Hosting configuration for the Admin Console and a local-only web Firebase config template.
 - Firestore composite indexes for admin and user notification/request-history query paths.
 - Opt-in anonymous analytics setting; collection is disabled by default and can be enabled or disabled in Profile.
-- CI syntax-checks the Admin Console JavaScript module, runs Admin Console integration smoke tests, type-checks backend TypeScript and compiles Android Kotlin.
-- CI compiles Android Kotlin, type-checks the Node.js 22 backend, syntax-checks the Admin Console, runs Admin Console smoke tests and Firestore/Storage emulator security tests without generating an APK. Final signed release APK build is a separate manual workflow input requiring explicit owner approval.
+- CI syntax-checks the Admin Console JavaScript module, runs Admin Console integration smoke tests, verifies every Firebase callable referenced by Android and the Admin Console is exported by the backend, type-checks backend TypeScript and compiles Android Kotlin.
+- CI compiles Android Kotlin, type-checks the Node.js 22 Cloud Functions source, runs Admin Console and client/backend callable contract tests, and runs Firestore/Storage emulator security tests without generating an APK. The GitHub Actions toolchain uses Node.js 24; the deployed Cloud Functions runtime remains Node.js 22. Final signed release APK build is a separate manual workflow input requiring explicit owner approval. Final signed release APK build is a separate manual workflow input requiring explicit owner approval.
 - A separate manual Firebase deployment workflow is available and requires owner approval plus protected service-account, Web App config and Super Admin UID secrets.
 
 ## Still being implemented / verified
