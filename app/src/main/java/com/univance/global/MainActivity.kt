@@ -1,6 +1,8 @@
 package com.univance.global
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -57,6 +59,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -371,6 +375,28 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, o
 
 @Composable
 private fun FeatureScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color, upgraded: Boolean, back: () -> Unit, ticket: () -> Unit) {
+    val context = LocalContext.current
+    var listings by remember(page) { mutableStateOf<List<PublishedItem>>(emptyList()) }
+    var loadingListings by remember(page) { mutableStateOf(false) }
+    val source = when (page) {
+        "Live Streaming" -> "liveDestinations"
+        "Marketplace" -> "brands"
+        "Promotions" -> "promotions"
+        "Daily Activities" -> "activities"
+        "Discover Your World" -> "opportunities"
+        else -> null
+    }
+    LaunchedEffect(page) {
+        if (source != null) {
+            loadingListings = true
+            val query = if (source == "brands") FirebaseFirestore.getInstance().collection(source).whereEqualTo("enabled", true)
+                else FirebaseFirestore.getInstance().collection(source).whereEqualTo("status", "published")
+            query.limit(30).get().addOnSuccessListener { result ->
+                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "") }
+                loadingListings = false
+            }.addOnFailureListener { loadingListings = false }
+        }
+    }
     val details = when (page) {
         "Live Streaming" -> "Watch-only experiences. Univance will show authorized broadcaster destinations when licensing and content partners are configured."
         "Book Your Tickets" -> "Request intercity travel in Pakistan. A request is not a confirmed ticket; availability and fare are confirmed by the operations team."
@@ -410,6 +436,26 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         } else if (page == "Book Your Tickets") {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text("Ticket requests are available to upgraded accounts.", color = foreground, fontWeight = FontWeight.SemiBold)
+            }
+        } else if (loadingListings) {
+            CircularProgressIndicator(color = cyan)
+        } else if (listings.isNotEmpty()) {
+            listings.forEach { item ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (item.imageUrl.startsWith("https://")) {
+                        AsyncImage(model = item.imageUrl, contentDescription = item.title, modifier = Modifier.size(62.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+                    } else {
+                        Box(Modifier.size(62.dp).clip(RoundedCornerShape(12.dp)).background(panel2), contentAlignment = Alignment.Center) { Icon(Icons.Default.Public, null, tint = cyan) }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(item.title, color = foreground, fontWeight = FontWeight.Bold)
+                        if (item.description.isNotBlank()) Text(item.description, color = muted, fontSize = 11.sp, lineHeight = 16.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        if (page == "Live Streaming" && item.destinationUrl.startsWith("https://")) {
+                            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text("Watch via authorized provider") }
+                        }
+                    }
+                }
             }
         } else {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -736,3 +782,5 @@ private fun HistoryScreen(
         }
     }
 }
+
+private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String)
