@@ -209,7 +209,7 @@ export const submitTicketRequest = onCall(async (request) => {
   const pickupAddress = cleanText(request.data?.pickupAddress, 500);
   const contact = cleanText(request.data?.contact, 100);
   const notes = cleanText(request.data?.notes, 1000);
-  if (!departureCity || !destinationCity || departureCity === destinationCity || !/^\d{4}-\d{2}-\d{2}$/.test(travelDate)
+  if (!departureCity || !destinationCity || departureCity === destinationCity || !validTravelDate
       || !Number.isInteger(passengers) || passengers < 1 || passengers > 12 || !contact || (pickupRequired && !pickupAddress)) {
     throw new HttpsError("invalid-argument", "Please provide valid travel request details.");
   }
