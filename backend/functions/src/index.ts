@@ -1,4 +1,6 @@
 import { initializeApp } from "firebase-admin/app";
+import { getMessaging } from "firebase-admin/messaging";
+import { createHash } from "node:crypto";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { defineString } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -74,6 +76,29 @@ export const setAdmin = onCall(async (request) => {
   return { ok: true };
 });
 
+export const registerDeviceToken = onCall(async (request) => {
+  const uid = requireAuth(request);
+  const token = cleanText(request.data?.token, 4096);
+  const platform = request.data?.platform === "android" ? "android" : "unknown";
+  if (token.length < 40 || /\\s/.test(token)) throw new HttpsError("invalid-argument", "A valid messaging token is required.");
+  const tokenId = createHash("sha256").update(token).digest("hex");
+  await db.collection("users").doc(uid).collection("devices").doc(tokenId).set({
+    token, platform, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { ok: true };
+});
+
+async function sendUserPush(uid: string, title: string, body: string, data: Record<string, string> = {}) {
+  const devices = await db.collection("users").doc(uid).collection("devices").get();
+  const tokens = devices.docs.map(d => d.get("token")).filter((v): v is string => typeof v === "string" && v.length > 0);
+  if (!tokens.length) return;
+  const result = await getMessaging().sendEachForMulticast({
+    tokens, notification: { title, body }, data
+  });
+  const invalid = result.responses.map((r, i) => (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? devices.docs[i] : null).filter(Boolean);
+  await Promise.all(invalid.map(d => d!.ref.delete()));
+}
+
 export const submitTicketRequest = onCall(async (request) => {
   const uid = requireAuth(request);
   const user = await db.collection("users").doc(uid).get();
@@ -124,7 +149,11 @@ export const replyToSupportTicket = onCall(async (request) => {
   if (snap.get("status") === "closed" && !isOwner) throw new HttpsError("failed-precondition", "This support ticket is closed.");
   await ref.collection("messages").add({ senderUid: uid, body, createdAt: FieldValue.serverTimestamp() });
   await ref.update({ updatedAt: FieldValue.serverTimestamp() });
-  if (!isOwner) await audit(uid, "support_reply", ticketId);
+  if (!isOwner) {
+    await audit(uid, "support_reply", ticketId);
+    await db.collection("notifications").add({ ownerUid: snap.get("ownerUid"), type: "support_reply", title: "Support replied", body: "There is a new reply to your support request.", read: false, createdAt: FieldValue.serverTimestamp() });
+    await sendUserPush(snap.get("ownerUid"), "Support replied", "There is a new reply to your support request.", { type: "support_reply", ticketId });
+  }
   return { ok: true };
 });
 
@@ -142,6 +171,8 @@ export const setTicketStatus = onCall(async (request) => {
     tx.set(db.collection("auditLogs").doc(), { actorUid: uid, action: "ticket_status_changed", targetId: ticketId, previousStatus: ticket.get("status"), status, createdAt: FieldValue.serverTimestamp() });
     tx.set(db.collection("notifications").doc(), { ownerUid: ticket.get("ownerUid"), type: "ticket_status", title: "Ticket request updated", body: "Your request status is now " + status.replace("_", " ") + ".", read: false, createdAt: FieldValue.serverTimestamp() });
   });
+  const ticket = await ref.get();
+  await sendUserPush(ticket.get("ownerUid"), "Ticket request updated", "Your request status is now " + status.replace("_", " ") + ".", { type: "ticket_status", ticketId });
   return { ok: true };
 });
 
