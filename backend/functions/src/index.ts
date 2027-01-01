@@ -90,12 +90,13 @@ export const registerDeviceToken = onCall(async (request) => {
 
 async function sendUserPush(uid: string, title: string, body: string, data: Record<string, string> = {}) {
   const devices = await db.collection("users").doc(uid).collection("devices").get();
-  const tokens = devices.docs.map(d => d.get("token")).filter((v): v is string => typeof v === "string" && v.length > 0);
+  const valid = devices.docs.filter(d => typeof d.get("token") === "string" && d.get("token").length > 0);
+  const tokens = valid.map(d => d.get("token") as string);
   if (!tokens.length) return;
   const result = await getMessaging().sendEachForMulticast({
     tokens, notification: { title, body }, data
   });
-  const invalid = result.responses.map((r, i) => (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? devices.docs[i] : null).filter(Boolean);
+  const invalid = result.responses.map((r, i) => (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? valid[i] : null).filter(Boolean);
   await Promise.all(invalid.map(d => d!.ref.delete()));
 }
 
