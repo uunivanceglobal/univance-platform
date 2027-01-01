@@ -295,6 +295,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
     var search by remember { mutableStateOf("") }
+    var supportThreadId by remember { mutableStateOf("") }
     val openPage: (String) -> Unit = { target ->
         page = target
         if (analyticsEnabled && FirebaseApp.getApps(context).isNotEmpty()) {
@@ -351,8 +352,8 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                     onOpen = openPage
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), language, foreground, cardColor, search, { search = it }, openPage)
-                "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { id -> page = "Support Thread:" + id })
-                page.startsWith("Support Thread:") -> SupportThreadScreen(Modifier.padding(padding), page.removePrefix("Support Thread:"), user, foreground, cardColor, { page = "Activity" })
+                "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { id -> supportThreadId = id; page = "Support Thread" })
+                "Support Thread" -> SupportThreadScreen(Modifier.padding(padding), supportThreadId, user, foreground, cardColor, { page = "Activity" })
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
