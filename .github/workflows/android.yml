@@ -40,7 +40,7 @@ jobs:
       - name: Install Firestore rules test tools
         run: npm install --no-save firebase-tools firebase @firebase/rules-unit-testing
       - name: Run Firestore emulator security tests
-        run: npx firebase emulators:exec --only firestore --project demo-univance "node --test tests/firestore.rules.test.mjs"
+        run: npx firebase emulators:exec --only firestore,storage --project demo-univance "node --test tests/firestore.rules.test.mjs"
   admin-console-check:
     runs-on: ubuntu-latest
     steps:
