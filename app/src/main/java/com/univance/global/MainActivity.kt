@@ -866,7 +866,7 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, l
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(feature.title, color = foreground, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(copyFor(language, feature.title), color = foreground, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Spacer(Modifier.height(3.dp))
             Text(copyFor(language, feature.subtitle), color = muted, fontSize = 11.sp)
         }
