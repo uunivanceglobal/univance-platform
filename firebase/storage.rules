@@ -12,6 +12,19 @@ service firebase.storage {
         && (firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role == 'super_admin'
           || firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.permissions.hasAny(['*', 'support']));
     }
+    function contentAdmin() {
+      return activeAdmin()
+        && (firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role == 'super_admin'
+          || firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.permissions.hasAny(['*', 'content']));
+    }
+    match /managed-content/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow create: if contentAdmin()
+        && request.auth.uid == uid
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches("image/.*");
+      allow update, delete: if false;
+    }
     match /support/{uid}/{fileName} {
       allow read: if signedIn() && (request.auth.uid == uid || supportAdmin());
       allow create: if signedIn()
