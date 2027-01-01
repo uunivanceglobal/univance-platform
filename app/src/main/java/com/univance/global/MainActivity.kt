@@ -550,7 +550,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
             val query = if (source == "brands") FirebaseFirestore.getInstance().collection(source).whereEqualTo("enabled", true)
                 else FirebaseFirestore.getInstance().collection(source).whereEqualTo("status", "published")
             query.limit(30).get().addOnSuccessListener { result ->
-                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "") }
+                listings = result.documents.map { d -> PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "") }
                 loadingListings = false
             }.addOnFailureListener { loadingListings = false }
         }
@@ -1013,7 +1013,7 @@ private fun HistoryScreen(
     }
 }
 
-private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String)
+private data class PublishedItem(val id: String, val title: String, val description: String, val imageUrl: String, val destinationUrl: String, val price: String = "", val currency: String = "", val availability: String = "")
 
 private data class UpdateInfo(val versionName: String, val message: String, val updateUrl: String, val forceUpdate: Boolean)
 
@@ -1102,7 +1102,7 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: 
                 db.collection("catalog").whereEqualTo("brand", resolvedBrandName).whereEqualTo("status", "published").limit(50).get()
                     .addOnSuccessListener { result ->
                         products.clear()
-                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "")) }
+                        result.documents.forEach { d -> products.add(PublishedItem(d.id, d.getString("title") ?: "Product", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: "")) }
                         loading = false
                     }.addOnFailureListener { loading = false }
             }.addOnFailureListener { loading = false }
@@ -1124,7 +1124,7 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: 
                         if (item.imageUrl.startsWith("https://")) AsyncImage(model = item.imageUrl, contentDescription = item.title, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
                         else Icon(Icons.Default.Inventory2, null, tint = cyan, modifier = Modifier.size(54.dp))
                         Spacer(Modifier.width(12.dp))
-                        Column { Text(item.title, color = foreground, fontWeight = FontWeight.Bold); Text(item.description, color = muted, fontSize = 11.sp) }
+                        Column { Text(item.title, color = foreground, fontWeight = FontWeight.Bold); Text(item.description, color = muted, fontSize = 11.sp); if (item.price.isNotBlank()) Text(item.price + " " + item.currency, color = cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp); if (item.availability.isNotBlank()) Text(item.availability, color = muted, fontSize = 10.sp) }
                     }
                 }
             }
