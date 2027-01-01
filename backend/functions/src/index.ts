@@ -203,7 +203,7 @@ export const attachSupportFile = onCall(async (request) => {
   const [metadata] = await file.getMetadata();
   const size = Number(metadata.size || 0);
   const contentType = String(metadata.contentType || "");
-  if (size <= 0 || size >= 10 * 1024 * 1024 || !/^(image\\/.*|application\\/pdf)$/.test(contentType)) {
+  if (size <= 0 || size >= 10 * 1024 * 1024 || !/^(image\/.*|application\/pdf)$/.test(contentType)) {
     throw new HttpsError("invalid-argument", "Attachment must be an image or PDF under 10 MB.");
   }
   const messageRef = ticketRef.collection("messages").doc(messageId);
