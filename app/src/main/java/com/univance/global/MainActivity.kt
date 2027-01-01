@@ -184,9 +184,80 @@ private fun copyFor(language: String, key: String): String {
         "Language" to "زبان", "Appearance" to "ظاہری انداز", "Dark appearance" to "ڈارک تھیم",
         "Coming soon" to "جلد دستیاب ہوگا", "Back to home" to "ہوم پر واپس جائیں",
         "No active items yet" to "فی الحال کوئی فعال چیز موجود نہیں",
-        "A global experience is taking shape." to "ایک عالمی تجربہ تشکیل پا رہا ہے۔"
+        "A global experience is taking shape." to "ایک عالمی تجربہ تشکیل پا رہا ہے۔",
+        "Your profile" to "آپ کا پروفائل", "Continue with Google" to "گوگل کے ذریعے جاری رکھیں",
+        "Sign out" to "سائن آؤٹ", "Your activity" to "آپ کی سرگرمیاں",
+        "Search across Univance" to "Univance میں تلاش کریں"
     )
-    return if (language == "اردو") ur[key] ?: key else key
+    val ar = mapOf(
+        "Welcome to a wider world" to "مرحباً بك في عالم أوسع",
+        "Your world. Connected." to "عالمك، متصل",
+        "Explore experiences" to "اكتشف التجارب",
+        "Discover more" to "اكتشف المزيد",
+        "Search Univance" to "ابحث في Univance",
+        "Home" to "الرئيسية", "Search" to "بحث", "Activity" to "النشاط", "Profile" to "الملف الشخصي",
+        "Notifications" to "الإشعارات", "Help & Support" to "المساعدة والدعم",
+        "Upgrade Your Account" to "ترقية حسابك", "Language" to "اللغة",
+        "Dark appearance" to "الوضع الداكن", "Coming soon" to "قريباً",
+        "Back to home" to "العودة للرئيسية", "No active items yet" to "لا توجد عناصر نشطة حالياً",
+        "Your profile" to "ملفك الشخصي", "Continue with Google" to "المتابعة باستخدام Google",
+        "Sign out" to "تسجيل الخروج", "Your activity" to "نشاطك",
+        "Search across Univance" to "ابحث في Univance"
+    )
+    val es = mapOf(
+        "Welcome to a wider world" to "Bienvenido a un mundo más amplio",
+        "Your world. Connected." to "Tu mundo. Conectado.",
+        "Explore experiences" to "Explora experiencias",
+        "Discover more" to "Descubrir más",
+        "Search Univance" to "Buscar en Univance",
+        "Home" to "Inicio", "Search" to "Buscar", "Activity" to "Actividad", "Profile" to "Perfil",
+        "Notifications" to "Notificaciones", "Help & Support" to "Ayuda y soporte",
+        "Upgrade Your Account" to "Mejorar tu cuenta", "Language" to "Idioma",
+        "Dark appearance" to "Modo oscuro", "Coming soon" to "Próximamente",
+        "Back to home" to "Volver al inicio", "No active items yet" to "Aún no hay elementos activos",
+        "Your profile" to "Tu perfil", "Continue with Google" to "Continuar con Google",
+        "Sign out" to "Cerrar sesión", "Your activity" to "Tu actividad",
+        "Search across Univance" to "Buscar en Univance"
+    )
+    val zh = mapOf(
+        "Welcome to a wider world" to "欢迎来到更广阔的世界",
+        "Your world. Connected." to "连接你的世界",
+        "Explore experiences" to "探索精彩体验",
+        "Discover more" to "了解更多",
+        "Search Univance" to "搜索 Univance",
+        "Home" to "首页", "Search" to "搜索", "Activity" to "活动", "Profile" to "个人资料",
+        "Notifications" to "通知", "Help & Support" to "帮助与支持",
+        "Upgrade Your Account" to "升级账户", "Language" to "语言",
+        "Dark appearance" to "深色模式", "Coming soon" to "即将推出",
+        "Back to home" to "返回首页", "No active items yet" to "暂无活动内容",
+        "Your profile" to "你的个人资料", "Continue with Google" to "使用 Google 继续",
+        "Sign out" to "退出登录", "Your activity" to "你的活动",
+        "Search across Univance" to "搜索 Univance"
+    )
+    val hi = mapOf(
+        "Welcome to a wider world" to "एक विस्तृत दुनिया में आपका स्वागत है",
+        "Your world. Connected." to "आपकी दुनिया, जुड़ी हुई",
+        "Explore experiences" to "अनुभव खोजें",
+        "Discover more" to "और जानें",
+        "Search Univance" to "Univance में खोजें",
+        "Home" to "होम", "Search" to "खोज", "Activity" to "गतिविधि", "Profile" to "प्रोफ़ाइल",
+        "Notifications" to "सूचनाएँ", "Help & Support" to "सहायता और समर्थन",
+        "Upgrade Your Account" to "अपना खाता अपग्रेड करें", "Language" to "भाषा",
+        "Dark appearance" to "डार्क मोड", "Coming soon" to "जल्द आ रहा है",
+        "Back to home" to "होम पर वापस जाएँ", "No active items yet" to "अभी कोई सक्रिय आइटम नहीं",
+        "Your profile" to "आपकी प्रोफ़ाइल", "Continue with Google" to "Google के साथ जारी रखें",
+        "Sign out" to "साइन आउट", "Your activity" to "आपकी गतिविधि",
+        "Search across Univance" to "Univance में खोजें"
+    )
+    val dictionary = when (language) {
+        "اردو" -> ur
+        "العربية" -> ar
+        "Español" -> es
+        "中文" -> zh
+        "हिन्दी" -> hi
+        else -> emptyMap()
+    }
+    return dictionary[key] ?: key
 }
 
 @Composable
@@ -582,7 +653,7 @@ private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color
     }
     Column(modifier.fillMaxSize().padding(22.dp)) {
         Text("Discover", color = foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text("Search across Univance", color = muted, fontSize = 12.sp)
+        Text(copyFor(language, "Search across Univance"), color = muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         BasicTextField(query, onQuery, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(16.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (query.isEmpty()) Text("Search services and experiences", color = muted); inner() })
         Spacer(Modifier.height(18.dp))
@@ -605,7 +676,7 @@ private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color
 @Composable
 private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onOpen: (String) -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
-        Text("Your profile", color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(copyFor(language, "Your profile"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cardColor).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(54.dp).clip(CircleShape).background(Brush.linearGradient(listOf(cyan, violet))), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
@@ -617,11 +688,11 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         Spacer(Modifier.height(12.dp))
         if (user == null) {
             Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Login, null); Spacer(Modifier.width(8.dp)); Text("Continue with Google")
+                Icon(Icons.Default.Login, null); Spacer(Modifier.width(8.dp)); Text(copyFor(language, "Continue with Google"))
             }
             Text("Secure sign-in powered by Firebase Authentication.", color = muted, fontSize = 10.sp)
         } else {
-            OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
+            OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Sign out")) }
         }
         Spacer(Modifier.height(20.dp))
         Text(copyFor(language, "Upgrade Your Account"), color = foreground, fontWeight = FontWeight.Bold)
@@ -647,7 +718,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
 @Composable
 private fun SimpleScreen(modifier: Modifier, page: String, language: String, foreground: Color, cardColor: Color) {
     Column(modifier.fillMaxSize().padding(22.dp)) {
-        Text(if (page == "Activity") "Your activity" else page, color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(if (page == "Activity") copyFor(language, "Your activity") else page, color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         Text(copyFor(language, "No active items yet"), color = muted, fontSize = 14.sp)
         Spacer(Modifier.height(15.dp))
