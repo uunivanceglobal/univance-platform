@@ -26,6 +26,15 @@ jobs:
       - name: Type-check backend
         working-directory: backend/functions
         run: npm run build
+  admin-console-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate Admin Console module syntax
+        run: node --check admin-panel/app.js
   android-source-check:
     runs-on: ubuntu-latest
     steps:
