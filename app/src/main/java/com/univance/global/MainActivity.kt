@@ -664,7 +664,7 @@ private fun SupportRequestScreen(
                     FirebaseFunctions.getInstance().getHttpsCallable("createSupportRequest").call(
                         mapOf("subject" to subject, "category" to category, "description" to description)
                     ).addOnSuccessListener { task ->
-                        val data = task.data as? Map<*, *>
+                        val data = task.getData() as? Map<*, *>
                         reference = data?.get("reference")?.toString() ?: "Created"
                         subject = ""; description = ""; sending = false
                     }.addOnFailureListener { error ->
