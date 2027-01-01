@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import { after, beforeEach, test } from "node:test";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { ref as storageRef, uploadString, getBytes } from "firebase/storage";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 
 const rules = fs.readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
 const env = await initializeTestEnvironment({
   projectId: "demo-univance",
-  firestore: { rules }
+  firestore: { rules },
+  storage: { rules: fs.readFileSync(new URL("../firebase/storage.rules", import.meta.url), "utf8") }
 });
 
 after(async () => env.cleanup());
@@ -79,4 +81,18 @@ test("notification owner can mark read but cannot alter notification content", a
   await assertSucceeds(updateDoc(doc(owner, "notifications/notice1"), { read: true }));
   await assertFails(updateDoc(doc(owner, "notifications/notice1"), { title: "Forged notice" }));
   await assertFails(getDoc(doc(other, "notifications/notice1")));
+});
+
+test("support attachments are limited to owners and support-scoped admins", async () => {
+  const ownerStorage = env.authenticatedContext("user1").storage();
+  const otherStorage = env.authenticatedContext("user2").storage();
+  const supportStorage = env.authenticatedContext("supportAdmin").storage();
+  const ticketStorage = env.authenticatedContext("ticketAdmin").storage();
+  const fileRef = storageRef(ownerStorage, "support/user1/attachment.png");
+  await assertSucceeds(uploadString(fileRef, "aGVsbG8=", "base64", { contentType: "image/png" }));
+  await assertSucceeds(getBytes(fileRef));
+  await assertFails(getBytes(storageRef(otherStorage, "support/user1/attachment.png")));
+  await assertSucceeds(getBytes(storageRef(supportStorage, "support/user1/attachment.png")));
+  await assertFails(getBytes(storageRef(ticketStorage, "support/user1/attachment.png")));
+  await assertFails(uploadString(storageRef(ownerStorage, "support/user1/file.txt"), "plain text"));
 });
