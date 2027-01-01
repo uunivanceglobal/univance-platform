@@ -513,15 +513,15 @@ private fun UnivanceApp(initialPage: String, user: FirebaseUser?, upgraded: Bool
         updateInfo?.let { update ->
             AlertDialog(
                 onDismissRequest = { if (!update.forceUpdate) onDismissUpdate() },
-                title = { Text("Univance update available") },
+                title = { Text(copyFor(language, "Univance update available")) },
                 text = { Text(update.message + "\n\nVersion: " + update.versionName) },
                 confirmButton = {
                     TextButton(onClick = {
                         if (update.updateUrl.startsWith("https://")) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.updateUrl)))
                         if (!update.forceUpdate) onDismissUpdate()
-                    }) { Text("Update now") }
+                    }) { Text(copyFor(language, "Update now")) }
                 },
-                dismissButton = if (!update.forceUpdate) ({ TextButton(onClick = onDismissUpdate) { Text("Later") } }) else null
+                dismissButton = if (!update.forceUpdate) ({ TextButton(onClick = onDismissUpdate) { Text(copyFor(language, "Later")) } }) else null
             )
         }
     }
@@ -599,9 +599,9 @@ private fun HomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(copyFor(language, "Explore experiences"), color = foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Text("A world of services, all in one place", color = muted, fontSize = 11.sp)
+                    Text(copyFor(language, "A world of services, all in one place"), color = muted, fontSize = 11.sp)
                 }
-                Text("VIEW ALL", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(copyFor(language, "VIEW ALL"), color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
         }
         items(featureList) { feature ->
@@ -615,7 +615,7 @@ private fun HomeScreen(
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
                     Text(copyFor(language, "Help & Support"), color = foreground, fontWeight = FontWeight.SemiBold)
-                    Text("We're here whenever you need us", color = muted, fontSize = 11.sp)
+                    Text(copyFor(language, "We're here whenever you need us"), color = muted, fontSize = 11.sp)
                 }
                 Icon(Icons.Default.ChevronRight, null, tint = muted)
             }
@@ -723,11 +723,11 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         Spacer(Modifier.height(20.dp))
         if (page == "Book Your Tickets" && upgraded) {
             Button(onClick = ticket, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF68D6E4), contentColor = Color(0xFF071624))) {
-                Text("Start a travel request", fontWeight = FontWeight.Bold)
+                Text(copyFor(language, "Start a travel request"), fontWeight = FontWeight.Bold)
             }
         } else if (page == "Book Your Tickets") {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text("Ticket requests are available to upgraded accounts.", color = foreground, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text(copyFor(language, "Ticket requests are available to upgraded accounts."), color = foreground, fontWeight = FontWeight.SemiBold)
             }
         } else if (loadingListings) {
             CircularProgressIndicator(color = cyan)
@@ -745,11 +745,11 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                         Text(item.title, color = foreground, fontWeight = FontWeight.Bold)
                         if (item.description.isNotBlank()) Text(item.description, color = muted, fontSize = 11.sp, lineHeight = 16.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         if (page == "Live Streaming" && item.destinationUrl.startsWith("https://")) {
-                            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text("Watch via authorized provider") }
+                            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text(copyFor(language, "Watch via authorized provider")) }
                         }
                         if (page == "Daily Activities") {
                             if (user == null) {
-                                TextButton(onClick = onGoogleSignIn) { Text("Sign in to participate") }
+                                TextButton(onClick = onGoogleSignIn) { Text(copyFor(language, "Sign in to participate")) }
                             } else {
                                 TextButton(onClick = {
                                     FirebaseFunctions.getInstance().getHttpsCallable("joinActivity").call(mapOf("activityId" to item.id))
@@ -759,7 +759,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                                         }.addOnFailureListener { error ->
                                             Toast.makeText(context, error.localizedMessage ?: "Could not join activity", Toast.LENGTH_LONG).show()
                                         }
-                                }) { Text("Join activity") }
+                                }) { Text(copyFor(language, "Join activity")) }
                             }
                         }
                     }
@@ -785,8 +785,8 @@ private fun TicketRequestScreen(modifier: Modifier, language: String, foreground
     var confirmation by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }; Text("Travel request", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
-        Text("Submit an enquiry. This does not issue or confirm a ticket.", color = muted, fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }; Text(copyFor(language, "Travel request"), color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
+        Text(copyFor(language, "Submit an enquiry. This does not issue or confirm a ticket."), color = muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         FormField(copyFor(language, "Departure city"), from, { from = it }, cardColor, foreground)
         FormField(copyFor(language, "Destination city"), to, { to = it }, cardColor, foreground)
@@ -798,7 +798,7 @@ private fun TicketRequestScreen(modifier: Modifier, language: String, foreground
         FormField(copyFor(language, "Additional notes (optional)"), notes, { notes = it }, cardColor, foreground)
         confirmation?.let { Text(it, color = Color(0xFF69D9A5), fontSize = 13.sp) }
         Spacer(Modifier.height(8.dp))
-        Text("Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Text(copyFor(language, "Ticket requests are currently reserved for upgraded accounts. No advance payment is collected here."), color = muted, fontSize = 12.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(15.dp))
         Button(
             onClick = {
@@ -849,10 +849,10 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
         }
     }
     Column(modifier.fillMaxSize().padding(22.dp)) {
-        Text("Discover", color = foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(copyFor(language, "Discover"), color = foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text(copyFor(language, "Search across Univance"), color = muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
-        BasicTextField(query, onQuery, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(16.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (query.isEmpty()) Text("Search services and experiences", color = muted); inner() })
+        BasicTextField(query, onQuery, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(16.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (query.isEmpty()) Text(copyFor(language, "Search services and experiences"), color = muted); inner() })
         Spacer(Modifier.height(18.dp))
         featureList.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) }.forEach { item ->
             FeatureCard(item, cardColor, foreground) { onOpen(item.page) }
@@ -899,7 +899,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
             Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Login, null); Spacer(Modifier.width(8.dp)); Text(copyFor(language, "Continue with Google"))
             }
-            Text("Secure sign-in powered by Firebase Authentication.", color = muted, fontSize = 10.sp)
+            Text(copyFor(language, "Secure sign-in powered by Firebase Authentication."), color = muted, fontSize = 10.sp)
         } else {
             OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Sign out")) }
         }
@@ -907,7 +907,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         Text(copyFor(language, "Upgrade Your Account"), color = foreground, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable { onOpen("Upgrade Your Account") }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(12.dp)); Text("Unlock more Univance experiences", color = foreground, modifier = Modifier.weight(1f)); Icon(Icons.Default.ChevronRight, null, tint = muted)
+            Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(12.dp)); Text(copyFor(language, "Unlock more Univance experiences"), color = foreground, modifier = Modifier.weight(1f)); Icon(Icons.Default.ChevronRight, null, tint = muted)
         }
         Spacer(Modifier.height(18.dp))
         if (user != null) {
@@ -924,7 +924,7 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
                     .addOnFailureListener { error -> savingProfile = false; Toast.makeText(context, error.localizedMessage ?: "Could not update profile", Toast.LENGTH_LONG).show() }
             }, modifier = Modifier.fillMaxWidth(), enabled = !savingProfile) { Text(if (savingProfile) "Saving…" else "Save profile details") }
         } else {
-            Text("Sign in to add optional profile details.", color = muted, fontSize = 11.sp)
+            Text(copyFor(language, "Sign in to add optional profile details."), color = muted, fontSize = 11.sp)
         }
         Spacer(Modifier.height(18.dp))
         Text(copyFor(language, "Language"), color = foreground, fontWeight = FontWeight.Bold)
@@ -938,14 +938,14 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
             Text(copyFor(language, "Dark appearance"), color = foreground, modifier = Modifier.weight(1f)); Switch(checked = darkMode, onCheckedChange = onDark)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Text size", color = foreground, fontWeight = FontWeight.SemiBold)
+        Text(copyFor(language, "Text size"), color = foreground, fontWeight = FontWeight.SemiBold)
         Slider(value = fontScale, onValueChange = onFontScale, valueRange = 0.85f..1.3f, steps = 8)
         Text(if (fontScale > 1.12f) "Large text enabled" else "Adjust text size for comfortable reading", color = muted, fontSize = 10.sp)
-        Text("Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+        Text(copyFor(language, "Your account session is protected by Firebase Authentication. Upgrade access is granted only by Univance administration."), color = muted, fontSize = 11.sp, lineHeight = 17.sp)
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Optional analytics & crash diagnostics", color = foreground, fontWeight = FontWeight.SemiBold)
-                Text("Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text(copyFor(language, "Optional analytics & crash diagnostics"), color = foreground, fontWeight = FontWeight.SemiBold)
+                Text(copyFor(language, "Optional aggregate metrics and crash reports. Disabled by default; no messages or personal content are collected."), color = muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
             Switch(checked = analyticsEnabled, onCheckedChange = onAnalyticsChange)
         }
@@ -960,7 +960,7 @@ private fun SimpleScreen(modifier: Modifier, page: String, language: String, for
         Text(copyFor(language, "No active items yet"), color = muted, fontSize = 14.sp)
         Spacer(Modifier.height(15.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.History, null, tint = cyan); Spacer(Modifier.width(12.dp)); Text("Your requests and updates will appear here.", color = muted, fontSize = 12.sp)
+            Icon(Icons.Default.History, null, tint = cyan); Spacer(Modifier.width(12.dp)); Text(copyFor(language, "Your requests and updates will appear here."), color = muted, fontSize = 12.sp)
         }
     }
 }
@@ -985,10 +985,10 @@ private fun SupportRequestScreen(
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
             Text(copyFor(language, "Help & Support"), color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         }
-        Text("Send a message to the Univance support team. Your request receives a tracking reference.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Text(copyFor(language, "Send a message to the Univance support team. Your request receives a tracking reference."), color = muted, fontSize = 12.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(18.dp))
         if (user == null) {
-            Text("Sign in with Google to create and track a support request.", color = foreground)
+            Text(copyFor(language, "Sign in with Google to create and track a support request."), color = foreground)
             Spacer(Modifier.height(12.dp))
             Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
         } else {
@@ -1085,7 +1085,7 @@ private fun NotificationsScreen(
         }
         when {
             user == null -> {
-                Text("Sign in to view your notifications.", color = muted)
+                Text(copyFor(language, "Sign in to view your notifications."), color = muted)
                 Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
             }
             loading -> CircularProgressIndicator(color = cyan)
@@ -1150,11 +1150,11 @@ private fun HistoryScreen(
     }
     Column(modifier.fillMaxSize().padding(22.dp)) {
         Text(copyFor(language, "Your activity"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("Travel requests and support history", color = muted, fontSize = 12.sp)
+        Text(copyFor(language, "Travel requests and support history"), color = muted, fontSize = 12.sp)
         Spacer(Modifier.height(16.dp))
         when {
             user == null -> {
-                Text("Sign in to view your request history.", color = muted)
+                Text(copyFor(language, "Sign in to view your request history."), color = muted)
                 Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
             }
             loading -> CircularProgressIndicator(color = cyan)
@@ -1236,7 +1236,7 @@ private fun SupportThreadScreen(
             }
         }
         when {
-            user == null -> Text("Sign in to view this support conversation.", color = muted)
+            user == null -> Text(copyFor(language, "Sign in to view this support conversation."), color = muted)
             loading -> CircularProgressIndicator(color = cyan)
             else -> LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(messages) { message ->
@@ -1259,7 +1259,7 @@ private fun SupportThreadScreen(
         if (user != null && status != "closed") {
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicTextField(reply, { reply = it }, Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(cardColor).padding(14.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 13.sp), decorationBox = { inner -> if (reply.isEmpty()) Text("Write a reply…", color = muted); inner() })
+                BasicTextField(reply, { reply = it }, Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(cardColor).padding(14.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 13.sp), decorationBox = { inner -> if (reply.isEmpty()) Text(copyFor(language, "Write a reply…"), color = muted); inner() })
                 Spacer(Modifier.width(8.dp))
                 IconButton(enabled = reply.isNotBlank() && !sending, onClick = {
                     sending = true
@@ -1269,7 +1269,7 @@ private fun SupportThreadScreen(
                 }) { Icon(Icons.Default.Send, null, tint = cyan) }
             }
         } else if (user != null) {
-            Text("This support request is closed.", color = muted, fontSize = 12.sp)
+            Text(copyFor(language, "This support request is closed."), color = muted, fontSize = 12.sp)
         }
     }
 }
@@ -1301,11 +1301,11 @@ private fun BrandDetailsScreen(modifier: Modifier, brandId: String, foreground: 
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
             Text(brandName, color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
-        Text("Officially configured brand catalogue", color = muted, fontSize = 11.sp)
+        Text(copyFor(language, "Officially configured brand catalogue"), color = muted, fontSize = 11.sp)
         Spacer(Modifier.height(14.dp))
         when {
             loading -> CircularProgressIndicator(color = cyan)
-            products.isEmpty() -> Text("No published catalogue items for this brand yet.", color = muted, fontSize = 13.sp)
+            products.isEmpty() -> Text(copyFor(language, "No published catalogue items for this brand yet."), color = muted, fontSize = 13.sp)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(products) { item ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
