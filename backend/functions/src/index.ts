@@ -106,7 +106,7 @@ export const registerDeviceToken = onCall(async (request) => {
   const uid = requireAuth(request);
   const token = cleanText(request.data?.token, 4096);
   const platform = request.data?.platform === "android" ? "android" : "unknown";
-  if (token.length < 40 || /\\s/.test(token)) throw new HttpsError("invalid-argument", "A valid messaging token is required.");
+  if (token.length < 40 || /\s/.test(token)) throw new HttpsError("invalid-argument", "A valid messaging token is required.");
   const tokenId = createHash("sha256").update(token).digest("hex");
   await db.collection("users").doc(uid).collection("devices").doc(tokenId).set({
     token, platform, updatedAt: FieldValue.serverTimestamp()
