@@ -790,6 +790,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         "Daily Activities" -> "Participate in activities published by Univance. Reward features remain disabled until the official policy is announced."
         "Promotions" -> "Only verified, active promotions published by Univance will appear here."
         "Help & Support" -> "Create a support request, follow its reference number and continue the conversation with our support team."
+        "Upgrade Your Account" -> "Account upgrade options and eligibility will be announced by Univance. No payment is requested in the app at this stage."
         else -> copyFor(language, "A global experience is taking shape.")
     }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
@@ -806,6 +807,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                 "Marketplace" -> Icons.Default.Store
                 "Daily Activities" -> Icons.Default.TaskAlt
                 "Promotions" -> Icons.Default.LocalOffer
+                "Upgrade Your Account" -> Icons.Default.WorkspacePremium
                 else -> Icons.Default.SupportAgent
             }, null, tint = cyan, modifier = Modifier.size(68.dp))
         }
