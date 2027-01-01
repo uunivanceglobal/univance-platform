@@ -496,7 +496,7 @@ private fun copyFor(language: String, key: String): String {
             "Help & Support" to "مدد اور معاونت", "Upgrade Your Account" to "اپنا اکاؤنٹ اپ گریڈ کریں",
             "Watch • Sports • Shows" to "دیکھیں • کھیل • شوز", "Travel across Pakistan" to "پاکستان بھر میں سفر",
             "Explore global opportunities" to "عالمی مواقع دریافت کریں", "Discover global brands" to "عالمی برانڈز دریافت کریں",
-            "Tasks and participation" to "کام اور شرکت", "Selected offers & updates" to "منتخب آفرز اور اپ ڈیٹس"
+            "Tasks and participation" to "کام اور شرکت", "Selected offers & updates" to "منتخب آفرز اور اپ ڈیٹس", "Explore opportunity" to "موقع دیکھیں", "View offer" to "آفر دیکھیں",
             "Authorized watch-only streams appear when licensed partners are configured." to "لائسنس یافتہ پارٹنرز کی دستیابی پر مجاز اسٹریمز دکھائی جائیں گی۔",
             "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "پاکستان کے شہروں کے درمیان سفر کی درخواست دیں؛ آپریشنز ٹیم دستیابی اور کرایے کی تصدیق کرے گی۔",
             "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "عالمی مواقع دریافت کریں۔ آمدنی کی ضمانت نہیں اور انعامات ابھی فعال نہیں ہیں۔",
@@ -512,7 +512,7 @@ private fun copyFor(language: String, key: String): String {
             "Help & Support" to "المساعدة والدعم", "Upgrade Your Account" to "ترقية حسابك",
             "Watch • Sports • Shows" to "مشاهدة • رياضة • عروض", "Travel across Pakistan" to "السفر في باكستان",
             "Explore global opportunities" to "اكتشف الفرص العالمية", "Discover global brands" to "اكتشف العلامات التجارية العالمية",
-            "Tasks and participation" to "المهام والمشاركة", "Selected offers & updates" to "عروض وتحديثات مختارة"
+            "Tasks and participation" to "المهام والمشاركة", "Selected offers & updates" to "عروض وتحديثات مختارة", "Explore opportunity" to "استكشف الفرصة", "View offer" to "عرض العرض",
             "Authorized watch-only streams appear when licensed partners are configured." to "ستظهر البثوث المصرّح بها عند إعداد الشركاء المرخّصين.",
             "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "أرسل استفسار سفر بين مدن باكستان؛ يؤكد فريق العمليات التوفر والأجرة.",
             "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "اكتشف الفرص العالمية. لا توجد ضمانات للأرباح ولم تُفعّل المكافآت.",
@@ -528,7 +528,7 @@ private fun copyFor(language: String, key: String): String {
             "Help & Support" to "Ayuda y soporte", "Upgrade Your Account" to "Mejorar tu cuenta",
             "Watch • Sports • Shows" to "Ver • Deportes • Programas", "Travel across Pakistan" to "Viaja por Pakistán",
             "Explore global opportunities" to "Explora oportunidades globales", "Discover global brands" to "Descubre marcas globales",
-            "Tasks and participation" to "Tareas y participación", "Selected offers & updates" to "Ofertas y novedades seleccionadas"
+            "Tasks and participation" to "Tareas y participación", "Selected offers & updates" to "Ofertas y novedades seleccionadas", "Explore opportunity" to "Explorar oportunidad", "View offer" to "Ver oferta",
             "Authorized watch-only streams appear when licensed partners are configured." to "Los directos autorizados aparecerán cuando haya socios con licencia.",
             "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "Envía una consulta de viaje entre ciudades de Pakistán; el equipo confirmará disponibilidad y tarifa.",
             "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "Explora oportunidades globales. No se garantizan ingresos y las recompensas aún no están activas.",
@@ -544,7 +544,7 @@ private fun copyFor(language: String, key: String): String {
             "Help & Support" to "帮助与支持", "Upgrade Your Account" to "升级账户",
             "Watch • Sports • Shows" to "观看 • 体育 • 节目", "Travel across Pakistan" to "畅游巴基斯坦",
             "Explore global opportunities" to "探索全球机会", "Discover global brands" to "发现全球品牌",
-            "Tasks and participation" to "任务与参与", "Selected offers & updates" to "精选优惠与更新"
+            "Tasks and participation" to "任务与参与", "Selected offers & updates" to "精选优惠与更新", "Explore opportunity" to "查看机会", "View offer" to "查看优惠",
             "Authorized watch-only streams appear when licensed partners are configured." to "配置获得许可的合作伙伴后，将显示授权观看直播。",
             "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "提交巴基斯坦城际出行咨询，运营团队将确认班次和票价。",
             "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "探索全球机会。收入不作保证，奖励功能尚未启用。",
@@ -560,7 +560,7 @@ private fun copyFor(language: String, key: String): String {
             "Help & Support" to "सहायता और समर्थन", "Upgrade Your Account" to "अपना खाता अपग्रेड करें",
             "Watch • Sports • Shows" to "देखें • खेल • शो", "Travel across Pakistan" to "पाकिस्तान भर में यात्रा",
             "Explore global opportunities" to "वैश्विक अवसर खोजें", "Discover global brands" to "वैश्विक ब्रांड खोजें",
-            "Tasks and participation" to "कार्य और भागीदारी", "Selected offers & updates" to "चुनिंदा ऑफ़र और अपडेट"
+            "Tasks and participation" to "कार्य और भागीदारी", "Selected offers & updates" to "चुनिंदा ऑफ़र और अपडेट", "Explore opportunity" to "अवसर देखें", "View offer" to "ऑफ़र देखें",
             "Authorized watch-only streams appear when licensed partners are configured." to "लाइसेंस प्राप्त साझेदार जुड़ने पर अधिकृत लाइव स्ट्रीम दिखाई जाएँगी।",
             "Submit a Pakistan intercity travel enquiry. The operations team confirms availability and fare." to "पाकिस्तान के शहरों के बीच यात्रा पूछताछ भेजें; संचालन टीम उपलब्धता और किराया बताएगी।",
             "Explore global opportunities. Earnings are not guaranteed; rewards are not enabled." to "वैश्विक अवसर खोजें। कमाई की गारंटी नहीं है और इनाम अभी सक्रिय नहीं हैं।",
