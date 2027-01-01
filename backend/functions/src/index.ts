@@ -79,7 +79,7 @@ export const setAdmin = onCall(async (request) => {
 });
 
 export const recordUsageMetric = onCall(async (request) => {
-  requireAuth(request);
+  const uid = requireAuth(request);
   const eventName = cleanText(request.data?.eventName, 50);
   if (!/^[a-z0-9_]{1,50}$/.test(eventName)) throw new HttpsError("invalid-argument", "Invalid analytics event.");
   const day = new Date().toISOString().slice(0, 10);
