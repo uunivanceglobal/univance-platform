@@ -19,6 +19,10 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.storage.FirebaseStorage
+import java.util.UUID
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.google.firebase.analytics.FirebaseAnalytics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -791,7 +795,11 @@ private fun SupportRequestScreen(
     var description by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var reference by remember { mutableStateOf<String?>(null) }
+    var attachmentUri by remember { mutableStateOf<Uri?>(null) }
     val context = LocalContext.current
+    val attachmentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        attachmentUri = uri
+    }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
@@ -817,6 +825,9 @@ private fun SupportRequestScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = { attachmentPicker.launch(arrayOf("image/*", "application/pdf")) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.AttachFile, null); Spacer(Modifier.width(8.dp)); Text(attachmentUri?.lastPathSegment ?: "Attach image or PDF (under 10 MB)")
+            }
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 Text("Describe your issue", color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
@@ -831,7 +842,24 @@ private fun SupportRequestScreen(
                     ).addOnSuccessListener { task ->
                         val data = task.getData() as? Map<*, *>
                         reference = data?.get("reference")?.toString() ?: "Created"
+                        val ticketId = data?.get("ticketId")?.toString()
+                        val messageId = data?.get("messageId")?.toString()
                         subject = ""; description = ""; sending = false
+                        val picked = attachmentUri
+                        if (picked != null && !ticketId.isNullOrBlank() && !messageId.isNullOrBlank()) {
+                            val mime = context.contentResolver.getType(picked) ?: "application/octet-stream"
+                            val path = "support/" + user.uid + "/" + UUID.randomUUID().toString()
+                            val storageRef = FirebaseStorage.getInstance().reference.child(path)
+                            storageRef.putFile(picked).addOnSuccessListener {
+                                FirebaseFunctions.getInstance().getHttpsCallable("attachSupportFile").call(mapOf(
+                                    "ticketId" to ticketId, "messageId" to messageId, "storagePath" to storageRef.path,
+                                    "fileName" to (picked.lastPathSegment ?: "attachment"), "contentType" to mime
+                                )).addOnSuccessListener { attachmentUri = null }
+                                    .addOnFailureListener { attachError -> Toast.makeText(context, attachError.localizedMessage ?: "File uploaded but could not be attached", Toast.LENGTH_LONG).show() }
+                            }.addOnFailureListener { uploadError ->
+                                Toast.makeText(context, uploadError.localizedMessage ?: "Attachment upload failed", Toast.LENGTH_LONG).show()
+                            }
+                        }
                     }.addOnFailureListener { error ->
                         Toast.makeText(context, error.localizedMessage ?: "Could not create support request", Toast.LENGTH_LONG).show()
                         sending = false
