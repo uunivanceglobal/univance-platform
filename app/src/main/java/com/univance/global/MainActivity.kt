@@ -944,7 +944,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                                     FirebaseFunctions.getInstance().getHttpsCallable("joinActivity").call(mapOf("activityId" to item.id))
                                         .addOnSuccessListener { result ->
                                             val response = result.getData() as? Map<*, *>
-                                            participationMessage = if (response?.get("joined") == true) "You're participating." else "You've already joined this activity."
+                                            participationMessage = if (response?.get("joined") == true) copyFor(language, "You're participating.") else copyFor(language, "You've already joined this activity.")
                                         }.addOnFailureListener { error ->
                                             Toast.makeText(context, error.localizedMessage ?: "Could not join activity", Toast.LENGTH_LONG).show()
                                         }
@@ -1278,7 +1278,7 @@ private fun NotificationsScreen(
                 Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text(copyFor(language, "Continue with Google")) }
             }
             loading -> CircularProgressIndicator(color = cyan)
-            notices.isEmpty() -> EmptyState(Icons.Default.NotificationsNone, "You're all caught up", "New Univance updates will appear here.", foreground)
+            notices.isEmpty() -> EmptyState(Icons.Default.NotificationsNone, copyFor(language, "You're all caught up"), copyFor(language, "New Univance updates will appear here."), foreground)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(notices) { notice ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable {
@@ -1362,7 +1362,7 @@ private fun HistoryScreen(
                         Icon(if (item.kind == "Travel request") Icons.Default.ConfirmationNumber else Icons.Default.SupportAgent, null, tint = cyan)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(item.kind + " · " + item.reference, color = foreground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(copyFor(language, item.kind) + " · " + item.reference, color = foreground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(item.summary, color = muted, fontSize = 11.sp)
                         }
                         Text(item.status.replace("_", " "), color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -1439,7 +1439,7 @@ private fun SupportThreadScreen(
                 items(messages) { message ->
                     val mine = message.title == user.uid
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(if (mine) Color(0xFF203A52) else cardColor).padding(13.dp)) {
-                        Text(if (mine) "You" else "Univance Support", color = if (mine) cyan else foreground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text(copyFor(language, if (mine) "You" else "Univance Support"), color = if (mine) cyan else foreground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         Spacer(Modifier.height(4.dp))
                         Text(message.body, color = foreground, fontSize = 13.sp, lineHeight = 19.sp)
                         message.attachmentPaths.forEachIndexed { index, path ->
