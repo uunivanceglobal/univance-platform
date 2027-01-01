@@ -752,6 +752,18 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
 
 @Composable
 private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolean, fontScale: Float, upgraded: Boolean, foreground: Color, cardColor: Color, user: FirebaseUser?, analyticsEnabled: Boolean, onAnalyticsChange: (Boolean) -> Unit, onGoogleSignIn: () -> Unit, onSignOut: () -> Unit, onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFontScale: (Float) -> Unit, onOpen: (String) -> Unit) {
+    var country by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var bio by remember { mutableStateOf("") }
+    var savingProfile by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    LaunchedEffect(user?.uid, upgraded) {
+        if (user != null && upgraded) FirebaseFirestore.getInstance().collection("users").document(user.uid).get().addOnSuccessListener { profile ->
+            country = profile.getString("country") ?: ""
+            phone = profile.getString("phone") ?: ""
+            bio = profile.getString("bio") ?: ""
+        }
+    }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text(copyFor(language, "Your profile"), color = foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
@@ -777,7 +789,24 @@ private fun ProfileScreen(modifier: Modifier, language: String, darkMode: Boolea
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable { onOpen("Upgrade Your Account") }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(12.dp)); Text("Unlock more Univance experiences", color = foreground, modifier = Modifier.weight(1f)); Icon(Icons.Default.ChevronRight, null, tint = muted)
         }
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(18.dp))
+        if (user != null && upgraded) {
+            Text("Additional profile details", color = foreground, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            FormField("Country", country, { country = it }, cardColor, foreground)
+            FormField("Phone (optional)", phone, { phone = it }, cardColor, foreground)
+            FormField("Short bio (optional)", bio, { bio = it }, cardColor, foreground)
+            Button(onClick = {
+                savingProfile = true
+                FirebaseFirestore.getInstance().collection("users").document(user.uid).update(
+                    mapOf("country" to country, "phone" to phone, "bio" to bio, "updatedAt" to FieldValue.serverTimestamp())
+                ).addOnSuccessListener { savingProfile = false; Toast.makeText(context, "Profile updated", Toast.LENGTH_SHORT).show() }
+                    .addOnFailureListener { error -> savingProfile = false; Toast.makeText(context, error.localizedMessage ?: "Could not update profile", Toast.LENGTH_LONG).show() }
+            }, modifier = Modifier.fillMaxWidth(), enabled = !savingProfile) { Text(if (savingProfile) "Saving…" else "Save profile details") }
+        } else {
+            Text("Additional profile details become available after account upgrade.", color = muted, fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(18.dp))
         Text(copyFor(language, "Language"), color = foreground, fontWeight = FontWeight.Bold)
         listOf("English", "اردو", "中文", "हिन्दी", "العربية", "Español").forEach { item ->
             Row(Modifier.fillMaxWidth().clickable { onLanguage(item) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
