@@ -8,7 +8,7 @@ Android-first global platform with a Jetpack Compose app, Firebase backend and r
 - Working branch: `univance/v1-build`
 - Android package: `com.univance.global`
 - Firebase project: `univance`
-- JDK 17 for Android builds, Node.js 22 for Cloud Functions and Admin Console checks, Android SDK 35 and Gradle 8.9
+- JDK 17 for Android builds, Node.js 24 for CI/deployment tooling and Node.js 22 for the Cloud Functions runtime, Android SDK 35 and Gradle 8.9
 
 The project is under active implementation. Source checks are run through GitHub Actions. Routine commits do **not** build or publish APKs. The final APK workflow is manual and requires the owner to set the explicit approval input.
 
