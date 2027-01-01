@@ -825,7 +825,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         Spacer(Modifier.height(20.dp))
         if (page == "Discover Your World" && !upgraded) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text("Global opportunities are available to upgraded accounts.", color = foreground, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text(copyFor(language, "Global opportunities are available to upgraded accounts."), color = foreground, fontWeight = FontWeight.SemiBold)
             }
         } else if (page == "Book Your Tickets" && upgraded) {
             Button(onClick = ticket, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF68D6E4), contentColor = Color(0xFF071624))) {
