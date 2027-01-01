@@ -292,6 +292,14 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
     var search by remember { mutableStateOf("") }
+    val openPage: (String) -> Unit = { target ->
+        page = target
+        if (analyticsEnabled && FirebaseApp.getApps(context).isNotEmpty()) {
+            FirebaseAnalytics.getInstance(context).logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, Bundle().apply {
+                putString(FirebaseAnalytics.Param.SCREEN_NAME, target)
+            })
+        }
+    }
     val background = if (darkMode) midnight else Color(0xFFF3F6FC)
     val foreground = if (darkMode) ice else Color(0xFF14213A)
     val cardColor = if (darkMode) panel else Color.White
@@ -310,7 +318,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                             val selected = page == item
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { page = item },
+                                onClick = { openPage(item) },
                                 icon = {
                                     Icon(
                                         when (item) { "Search" -> Icons.Default.Search; "Activity" -> Icons.Default.History; "Profile" -> Icons.Default.Person; else -> Icons.Default.Home },
@@ -330,16 +338,16 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, updateInfo: Upda
                 "Home" -> HomeScreen(
                     modifier = Modifier.padding(padding), language = language, darkMode = darkMode,
                     foreground = foreground, cardColor = cardColor, search = search,
-                    onSearch = { search = it; page = "Search" },
-                    onOpen = { page = it }, onNotifications = { page = "Notifications" }
+                    onSearch = { search = it; openPage("Search") },
+                    onOpen = openPage, onNotifications = { openPage("Notifications") }
                 )
                 "Profile" -> ProfileScreen(
                     Modifier.padding(padding), language, darkMode, foreground, cardColor, user, analyticsEnabled, onAnalyticsChange, onGoogleSignIn, onSignOut,
                     onLanguage = { language = it; prefs.edit().putString("language", it).apply(); if (user != null && FirebaseApp.getApps(context).isNotEmpty()) FirebaseFirestore.getInstance().collection("users").document(user.uid).update("language", it, "updatedAt", FieldValue.serverTimestamp()) },
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
-                    onOpen = { page = it }
+                    onOpen = openPage
                 )
-                "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, { page = it })
+                "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, openPage)
                 "Activity" -> HistoryScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor)
                 "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
