@@ -548,6 +548,21 @@ private fun FormField(label: String, value: String, onValue: (String) -> Unit, c
 
 @Composable
 private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color, query: String, onQuery: (String) -> Unit, onOpen: (String) -> Unit) {
+    val context = LocalContext.current
+    val remoteItems = remember { mutableStateListOf<PublishedItem>() }
+    LaunchedEffect(Unit) {
+        if (FirebaseApp.getApps(context).isNotEmpty()) {
+            listOf("brands", "catalog", "promotions", "activities", "liveDestinations", "opportunities").forEach { name ->
+                val ref = FirebaseFirestore.getInstance().collection(name)
+                val q = if (name == "brands") ref.whereEqualTo("enabled", true) else ref.whereEqualTo("status", "published")
+                q.limit(40).get().addOnSuccessListener { result ->
+                    result.documents.forEach { d ->
+                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: ""))
+                    }
+                }
+            }
+        }
+    }
     Column(modifier.fillMaxSize().padding(22.dp)) {
         Text("Discover", color = foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text("Search across Univance", color = muted, fontSize = 12.sp)
@@ -557,6 +572,15 @@ private fun SearchScreen(modifier: Modifier, foreground: Color, cardColor: Color
         featureList.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) }.forEach { item ->
             FeatureCard(item, cardColor, foreground) { onOpen(item.page) }
             Spacer(Modifier.height(10.dp))
+        }
+        remoteItems.filter { query.isBlank() || it.title.contains(query, true) || it.description.contains(query, true) }.forEach { item ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (item.imageUrl.startsWith("https://")) AsyncImage(model = item.imageUrl, contentDescription = item.title, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+                else Icon(Icons.Default.Public, null, tint = cyan, modifier = Modifier.size(48.dp))
+                Spacer(Modifier.width(12.dp))
+                Column { Text(item.title, color = foreground, fontWeight = FontWeight.Bold); Text(item.description, color = muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            }
+            Spacer(Modifier.height(9.dp))
         }
     }
 }
