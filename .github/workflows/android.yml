@@ -50,7 +50,7 @@ jobs:
         run: gradle :app:compileDebugKotlin
   final-apk:
     if: github.event_name == 'workflow_dispatch' && inputs.build_final_apk == true
-    needs: [backend-check, android-source-check]
+    needs: [backend-check, android-source-check, admin-console-check]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
