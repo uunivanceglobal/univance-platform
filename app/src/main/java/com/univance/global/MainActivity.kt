@@ -708,7 +708,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
                 val q = if (name == "brands") ref.whereEqualTo("enabled", true) else ref.whereEqualTo("status", "published")
                 q.limit(40).get().addOnSuccessListener { result ->
                     result.documents.forEach { d ->
-                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: ""))
+                        remoteItems.add(PublishedItem(d.id, d.getString("title") ?: "Univance", d.getString("description") ?: "", d.getString("imageUrl") ?: "", d.getString("destinationUrl") ?: "", d.getString("price") ?: "", d.getString("currency") ?: "", d.getString("availability") ?: ""))
                     }
                 }
             }
