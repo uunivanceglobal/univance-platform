@@ -972,6 +972,12 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
                         if (page == "Live Streaming" && item.destinationUrl.startsWith("https://")) {
                             TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text(copyFor(language, "Watch via authorized provider")) }
                         }
+                        if (page == "Discover Your World" && item.destinationUrl.startsWith("https://")) {
+                            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text(copyFor(language, "Explore opportunity")) }
+                        }
+                        if (page == "Promotions" && item.destinationUrl.startsWith("https://")) {
+                            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.destinationUrl))) }) { Text(copyFor(language, "View offer")) }
+                        }
                         if (page == "Daily Activities") {
                             if (user == null) {
                                 TextButton(onClick = onGoogleSignIn) { Text(copyFor(language, "Sign in to participate")) }
