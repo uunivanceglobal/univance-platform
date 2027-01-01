@@ -862,7 +862,7 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, l
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).background(feature.accent.copy(alpha = .13f)), contentAlignment = Alignment.Center) {
-            Icon(feature.icon, null, tint = feature.accent, modifier = Modifier.size(26.dp))
+            Icon(feature.icon, contentDescription = copyFor(language, feature.title), tint = feature.accent, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -913,7 +913,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
     }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, contentDescription = copyFor(language, "Back"), tint = foreground) }
             Text(copyFor(language, page), color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(18.dp))
@@ -936,7 +936,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
         Spacer(Modifier.height(20.dp))
         if (page == "Discover Your World" && !upgraded) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text(copyFor(language, "Global opportunities are available to upgraded accounts."), color = foreground, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Default.Lock, contentDescription = copyFor(language, "Upgrade required"), tint = Color(0xFFFFC875)); Spacer(Modifier.width(10.dp)); Text(copyFor(language, "Global opportunities are available to upgraded accounts."), color = foreground, fontWeight = FontWeight.SemiBold)
             }
         } else if (page == "Book Your Tickets" && upgraded) {
             Button(onClick = ticket, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF68D6E4), contentColor = Color(0xFF071624))) {
@@ -1491,7 +1491,7 @@ private fun SupportThreadScreen(
                     FirebaseFunctions.getInstance().getHttpsCallable("replyToSupportTicket").call(mapOf("ticketId" to ticketId, "body" to reply))
                         .addOnSuccessListener { reply = ""; sending = false }
                         .addOnFailureListener { error -> sending = false; Toast.makeText(context, error.localizedMessage ?: "Could not send reply", Toast.LENGTH_LONG).show() }
-                }) { Icon(Icons.Default.Send, null, tint = cyan) }
+                }) { Icon(Icons.Default.Send, contentDescription = copyFor(language, "Send"), tint = cyan) }
             }
         } else if (user != null) {
             Text(copyFor(language, "This support request is closed."), color = muted, fontSize = 12.sp)
