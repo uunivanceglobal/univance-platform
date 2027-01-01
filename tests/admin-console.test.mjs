@@ -10,7 +10,7 @@ const storageRules = fs.readFileSync(new URL("../firebase/storage.rules", import
 test("every static Admin Console element reference exists in the page", () => {
   const ids = new Set(html.split('id="').slice(1).map(part => part.split('"')[0]));
   const references = app.split("$('").slice(1).map(part => part.split("')")[0]);
-  const missing = [...new Set(references)].filter(id => id && !ids.has(id));
+  const missing = [...new Set(references)].filter(id => id && !id.includes("+") && !ids.has(id));
   assert.deepEqual(missing, []);
 });
 
