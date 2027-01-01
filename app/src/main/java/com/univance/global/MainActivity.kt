@@ -239,6 +239,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, { page = it })
                 "Activity" -> SimpleScreen(Modifier.padding(padding), page, language, foreground, cardColor)
+                "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
                 else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, { page = "Home" }, { page = "Ticket Request" })
             }
@@ -554,6 +555,69 @@ private fun SimpleScreen(modifier: Modifier, page: String, language: String, for
         Spacer(Modifier.height(15.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.History, null, tint = cyan); Spacer(Modifier.width(12.dp)); Text("Your requests and updates will appear here.", color = muted, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun SupportRequestScreen(
+    modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
+    foreground: Color, cardColor: Color, back: () -> Unit
+) {
+    var subject by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("General") }
+    var description by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    var reference by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
+            Text("Help & Support", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("Send a message to the Univance support team. Your request receives a tracking reference.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Spacer(Modifier.height(18.dp))
+        if (user == null) {
+            Text("Sign in with Google to create and track a support request.", color = foreground)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+        } else {
+            FormField("Subject", subject, { subject = it }, cardColor, foreground)
+            Text("Category", color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(6.dp))
+            var expanded by remember { mutableStateOf(false) }
+            Box {
+                OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) { Text(category, color = foreground) }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    listOf("General", "Account", "Tickets", "Marketplace", "Technical issue", "Other").forEach { item ->
+                        DropdownMenuItem(text = { Text(item) }, onClick = { category = item; expanded = false })
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                Text("Describe your issue", color = foreground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                BasicTextField(description, { description = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(13.dp)).background(cardColor).padding(15.dp), textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (description.isEmpty()) Text("How can we help?", color = muted); inner() })
+            }
+            reference?.let { Text("Support request created: $it", color = Color(0xFF69D9A5), fontWeight = FontWeight.Bold) }
+            Button(
+                onClick = {
+                    sending = true
+                    FirebaseFunctions.getInstance().getHttpsCallable("createSupportRequest").call(
+                        mapOf("subject" to subject, "category" to category, "description" to description)
+                    ).addOnSuccessListener { task ->
+                        val data = task.data as? Map<*, *>
+                        reference = data?.get("reference")?.toString() ?: "Created"
+                        subject = ""; description = ""; sending = false
+                    }.addOnFailureListener { error ->
+                        Toast.makeText(context, error.localizedMessage ?: "Could not create support request", Toast.LENGTH_LONG).show()
+                        sending = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !sending && subject.isNotBlank() && description.trim().length >= 10
+            ) { Text(if (sending) "Sending…" else "Create support request") }
         }
     }
 }
