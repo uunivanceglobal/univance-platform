@@ -556,7 +556,7 @@ private fun UnivanceApp(initialPage: String, user: FirebaseUser?, upgraded: Bool
                                         modifier = Modifier.size(22.dp)
                                     )
                                 },
-                                label = { Text(if (language == "اردو") copyFor(language, item) else item, fontSize = 10.sp) },
+                                label = { Text(copyFor(language, item), fontSize = 10.sp) },
                                 colors = NavigationBarItemDefaults.colors(selectedIconColor = cyan, selectedTextColor = cyan, indicatorColor = if (darkMode) Color(0xFF233958) else Color(0xFFE3ECFF), unselectedIconColor = muted, unselectedTextColor = muted)
                             )
                         }
@@ -705,7 +705,7 @@ private fun HomeScreen(
             }
         }
         items(featureList) { feature ->
-            FeatureCard(feature, cardColor, foreground) { onOpen(feature.page) }
+            FeatureCard(feature, cardColor, foreground, language) { onOpen(feature.page) }
         }
         item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cardColor).clickable { onOpen("Help & Support") }.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -743,7 +743,7 @@ private fun GlobeArtwork(modifier: Modifier, pulse: Float) {
 }
 
 @Composable
-private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, onClick: () -> Unit) {
+private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, language: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(21.dp)).background(cardColor)
             .border(1.dp, feature.accent.copy(alpha = .14f), RoundedCornerShape(21.dp))
@@ -757,7 +757,7 @@ private fun FeatureCard(feature: Feature, cardColor: Color, foreground: Color, o
         Column(Modifier.weight(1f)) {
             Text(feature.title, color = foreground, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Spacer(Modifier.height(3.dp))
-            Text(feature.subtitle, color = muted, fontSize = 11.sp)
+            Text(copyFor(language, feature.subtitle), color = muted, fontSize = 11.sp)
         }
         if (feature.premium) Icon(Icons.Default.Lock, null, tint = Color(0xFFFFC875), modifier = Modifier.size(16.dp))
         else Icon(Icons.Default.ChevronRight, null, tint = muted)
@@ -803,7 +803,7 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
-            Text(page, color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text(copyFor(language, page), color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(18.dp))
         Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(0xFF183D61), Color(0xFF48366E)))), contentAlignment = Alignment.Center) {
@@ -819,9 +819,9 @@ private fun FeatureScreen(modifier: Modifier, page: String, language: String, fo
             }, null, tint = cyan, modifier = Modifier.size(68.dp))
         }
         Spacer(Modifier.height(22.dp))
-        Text(page, color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(copyFor(language, page), color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Text(details, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
+        Text(copyFor(language, details), color = muted, fontSize = 14.sp, lineHeight = 22.sp)
         Spacer(Modifier.height(20.dp))
         if (page == "Discover Your World" && !upgraded) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -961,7 +961,7 @@ private fun SearchScreen(modifier: Modifier, language: String, foreground: Color
         BasicTextField(query, onQuery, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(cardColor).padding(16.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = foreground, fontSize = 14.sp), decorationBox = { inner -> if (query.isEmpty()) Text(copyFor(language, "Search services and experiences"), color = muted); inner() })
         Spacer(Modifier.height(18.dp))
         featureList.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) }.forEach { item ->
-            FeatureCard(item, cardColor, foreground) { onOpen(item.page) }
+            FeatureCard(item, cardColor, foreground, language) { onOpen(item.page) }
             Spacer(Modifier.height(10.dp))
         }
         remoteItems.filter { it.isCurrentlyAvailable() && (query.isBlank() || it.title.contains(query, true) || it.description.contains(query, true)) }.forEach { item ->
