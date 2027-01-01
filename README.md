@@ -22,6 +22,8 @@ The project is under active implementation. Source checks are run through GitHub
 - Support request creation, live support conversations and attachment links, request/activity history, notification history and FCM message receiver.
 - English, Urdu, Arabic, Spanish, Chinese and Hindi translation dictionary foundation; RTL direction for Urdu and Arabic.
 
+The Android app accepts validated internal links using `univance://open?page=PageName` for supported destinations such as `Home`, `Search`, `Notifications`, `Marketplace` and `Help%20%26%20Support`.
+
 ## Admin Console
 
 The responsive Firebase-backed Admin Console lives in `admin-panel/`. It supports Google sign-in, active admin verification, scoped navigation, ticket status updates, support replies, managed content and image uploads, announcements, scoped broadcast notifications, Super Admin user access and upgrade entitlement management, and audit-log viewing.
