@@ -107,13 +107,21 @@ export const registerDeviceToken = onCall(async (request) => {
 async function sendUserPush(uid: string, title: string, body: string, data: Record<string, string> = {}) {
   const devices = await db.collection("users").doc(uid).collection("devices").get();
   const valid = devices.docs.filter(d => typeof d.get("token") === "string" && d.get("token").length > 0);
-  const tokens = valid.map(d => d.get("token") as string);
-  if (!tokens.length) return;
-  const result = await getMessaging().sendEachForMulticast({
-    tokens, notification: { title, body }, data
-  });
-  const invalid = result.responses.map((r, i) => (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? valid[i] : null).filter(Boolean);
-  await Promise.all(invalid.map(d => d!.ref.delete()));
+  for (let offset = 0; offset < valid.length; offset += 500) {
+    const batch = valid.slice(offset, offset + 500);
+    const tokens = batch.map(d => d.get("token") as string);
+    try {
+      const result = await getMessaging().sendEachForMulticast({
+        tokens, notification: { title, body }, data
+      });
+      const invalid = result.responses.map((r, i) =>
+        (!r.success && r.error?.code === "messaging/registration-token-not-registered") ? batch[i] : null
+      ).filter(Boolean);
+      await Promise.all(invalid.map(d => d!.ref.delete()));
+    } catch (error) {
+      console.error("Univance push delivery failed", error);
+    }
+  }
 }
 
 export const setUserUpgradeEntitlement = onCall(async (request) => {
