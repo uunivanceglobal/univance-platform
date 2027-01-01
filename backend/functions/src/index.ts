@@ -245,7 +245,7 @@ export const replyToSupportTicket = onCall(async (request) => {
   if (!snap.exists) throw new HttpsError("not-found", "Support ticket not found.");
   const isOwner = snap.get("ownerUid") === uid;
   if (!isOwner) await requireAdmin(uid, false, "support");
-  if (snap.get("status") === "closed" && !isOwner) throw new HttpsError("failed-precondition", "This support ticket is closed.");
+  if (snap.get("status") === "closed") throw new HttpsError("failed-precondition", "This support ticket is closed.");
   await ref.collection("messages").add({ senderUid: uid, body, createdAt: FieldValue.serverTimestamp() });
   await ref.update({ updatedAt: FieldValue.serverTimestamp() });
   if (!isOwner) {
