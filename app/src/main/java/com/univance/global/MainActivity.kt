@@ -49,6 +49,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -198,6 +201,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
     val foreground = if (darkMode) ice else Color(0xFF14213A)
     val cardColor = if (darkMode) panel else Color.White
     MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = cyan, background = midnight, surface = panel) else lightColorScheme(primary = Color(0xFF3157A6), background = background, surface = Color.White)) {
+        CompositionLocalProvider(LocalLayoutDirection provides if (language == "اردو" || language == "العربية") LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Scaffold(
             containerColor = background,
             bottomBar = {
@@ -236,7 +240,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                 )
                 "Profile" -> ProfileScreen(
                     Modifier.padding(padding), language, darkMode, foreground, cardColor, user, onGoogleSignIn, onSignOut,
-                    onLanguage = { language = it; prefs.edit().putString("language", it).apply() },
+                    onLanguage = { language = it; prefs.edit().putString("language", it).apply(); if (user != null && FirebaseApp.getApps(context).isNotEmpty()) FirebaseFirestore.getInstance().collection("users").document(user.uid).update("language", it, "updatedAt", FieldValue.serverTimestamp()) },
                     onDark = { darkMode = it; prefs.edit().putBoolean("dark", it).apply() },
                     onOpen = { page = it }
                 )
@@ -247,6 +251,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
                 else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, { page = "Home" }, { page = "Ticket Request" })
             }
+        }
         }
     }
 }
