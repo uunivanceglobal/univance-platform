@@ -8,7 +8,7 @@ Android-first global platform with a Jetpack Compose app, Firebase backend and r
 - Working branch: `univance/v1-build`
 - Android package: `com.univance.global`
 - Firebase project: `univance`
-- JDK 17, Android SDK 35 and Gradle 8.9
+- JDK 17 for Android builds, Node.js 22 for Cloud Functions and Admin Console checks, Android SDK 35 and Gradle 8.9
 
 The project is under active implementation. Source checks are run through GitHub Actions. Routine commits do **not** build or publish APKs. The final APK workflow is manual and requires the owner to set the explicit approval input.
 
@@ -19,12 +19,12 @@ The project is under active implementation. Source checks are run through GitHub
 - User profile creation and language preference persistence.
 - Admin-published content discovery for live destinations, brands, promotions, daily activities and global opportunities.
 - Request-based intercity travel form for accounts with server-granted upgraded entitlement.
-- Support request creation, request history, notification history and FCM message receiver.
+- Support request creation, live support conversations and attachment links, request/activity history, notification history and FCM message receiver.
 - English, Urdu, Arabic, Spanish, Chinese and Hindi translation dictionary foundation; RTL direction for Urdu and Arabic.
 
 ## Admin Console
 
-The responsive Firebase-backed Admin Console lives in `admin-panel/`. It supports Google sign-in, active admin verification, scoped navigation, ticket status updates, support replies, managed content, announcements, Super Admin user access and upgrade entitlement management, and audit-log viewing.
+The responsive Firebase-backed Admin Console lives in `admin-panel/`. It supports Google sign-in, active admin verification, scoped navigation, ticket status updates, support replies, managed content and image uploads, announcements, Super Admin user access and upgrade entitlement management, and audit-log viewing.
 
 To configure the Firebase Web App:
 1. Register a Web App in the existing Firebase project `univance`.
