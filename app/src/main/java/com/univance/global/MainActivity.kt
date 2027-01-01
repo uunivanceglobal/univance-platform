@@ -190,7 +190,6 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
     var search by remember { mutableStateOf("") }
-    var showNotifications by remember { mutableStateOf(false) }
     val background = if (darkMode) midnight else Color(0xFFF3F6FC)
     val foreground = if (darkMode) ice else Color(0xFF14213A)
     val cardColor = if (darkMode) panel else Color.White
@@ -229,7 +228,7 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                     modifier = Modifier.padding(padding), language = language, darkMode = darkMode,
                     foreground = foreground, cardColor = cardColor, search = search,
                     onSearch = { search = it; page = "Search" },
-                    onOpen = { page = it }, onNotifications = { showNotifications = true }
+                    onOpen = { page = it }, onNotifications = { page = "Notifications" }
                 )
                 "Profile" -> ProfileScreen(
                     Modifier.padding(padding), language, darkMode, foreground, cardColor, user, onGoogleSignIn, onSignOut,
@@ -239,18 +238,10 @@ private fun UnivanceApp(user: FirebaseUser?, upgraded: Boolean, onGoogleSignIn: 
                 )
                 "Search" -> SearchScreen(Modifier.padding(padding), foreground, cardColor, search, { search = it }, { page = it })
                 "Activity" -> SimpleScreen(Modifier.padding(padding), page, language, foreground, cardColor)
+                "Notifications" -> NotificationsScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Help & Support" -> SupportRequestScreen(Modifier.padding(padding), user, onGoogleSignIn, foreground, cardColor, { page = "Home" })
                 "Ticket Request" -> TicketRequestScreen(Modifier.padding(padding), foreground, cardColor, upgraded, { page = "Home" })
                 else -> FeatureScreen(Modifier.padding(padding), page, language, foreground, cardColor, upgraded, { page = "Home" }, { page = "Ticket Request" })
-            }
-            if (showNotifications) {
-                AlertDialog(
-                    onDismissRequest = { showNotifications = false },
-                    containerColor = cardColor,
-                    title = { Text(copyFor(language, "Notifications"), color = foreground) },
-                    text = { Text(copyFor(language, "No active items yet"), color = muted) },
-                    confirmButton = { TextButton(onClick = { showNotifications = false }) { Text("OK") } }
-                )
             }
         }
     }
@@ -618,6 +609,68 @@ private fun SupportRequestScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !sending && subject.isNotBlank() && description.trim().length >= 10
             ) { Text(if (sending) "Sending…" else "Create support request") }
+        }
+    }
+}
+
+private data class UserNotice(val id: String, val title: String, val body: String, val read: Boolean)
+
+@Composable
+private fun NotificationsScreen(
+    modifier: Modifier, user: FirebaseUser?, onGoogleSignIn: () -> Unit,
+    foreground: Color, cardColor: Color, back: () -> Unit
+) {
+    val notices = remember { mutableStateListOf<UserNotice>() }
+    var loading by remember { mutableStateOf(false) }
+    LaunchedEffect(user?.uid) {
+        notices.clear()
+        if (user != null) {
+            loading = true
+            FirebaseFirestore.getInstance().collection("notifications")
+                .whereEqualTo("ownerUid", user.uid)
+                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+                .limit(40).get()
+                .addOnSuccessListener { result ->
+                    notices.clear()
+                    result.documents.forEach { doc ->
+                        notices.add(UserNotice(doc.id, doc.getString("title") ?: "Univance update", doc.getString("body") ?: "", doc.getBoolean("read") == true))
+                    }
+                    loading = false
+                }.addOnFailureListener { loading = false }
+        }
+    }
+    Column(modifier.fillMaxSize().padding(22.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, null, tint = foreground) }
+            Text("Notifications", color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        when {
+            user == null -> {
+                Text("Sign in to view your notifications.", color = muted)
+                Button(onClick = onGoogleSignIn, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+            }
+            loading -> CircularProgressIndicator(color = cyan)
+            notices.isEmpty() -> Text("You're all caught up. New updates will appear here.", color = muted, fontSize = 13.sp)
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(notices) { notice ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardColor).clickable {
+                        if (!notice.read) {
+                            FirebaseFirestore.getInstance().collection("notifications").document(notice.id).update("read", true)
+                            val index = notices.indexOf(notice)
+                            if (index >= 0) notices[index] = notice.copy(read = true)
+                        }
+                    }.padding(15.dp), verticalAlignment = Alignment.Top) {
+                        Icon(if (notice.read) Icons.Default.NotificationsNone else Icons.Default.NotificationsActive, null, tint = if (notice.read) muted else cyan)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(notice.title, color = foreground, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(4.dp))
+                            Text(notice.body, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                        }
+                        if (!notice.read) Box(Modifier.size(7.dp).clip(CircleShape).background(cyan))
+                    }
+                }
+            }
         }
     }
 }
